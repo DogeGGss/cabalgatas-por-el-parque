@@ -44,6 +44,9 @@
       <symbol id="i-pin" viewBox="0 0 24 24">
         <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>
       </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+      </symbol>
       <symbol id="i-ig" viewBox="0 0 24 24">
         <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/>
         <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
@@ -292,24 +295,33 @@
       <div class="container">
         <header class="section__head reveal">
           <p class="eyebrow">Reservá en un minuto</p>
-          <h2>Armá tu reserva y te la mandamos por WhatsApp</h2>
-          <p>Completás los datos, tocás el botón y se abre WhatsApp con el mensaje listo para enviarnos. Te respondemos con la disponibilidad y todos los detalles.</p>
+          <h2 data-only="whatsapp">Armá tu reserva y te la mandamos por WhatsApp</h2>
+          <h2 data-only="online">Reservá tu día de campo</h2>
+          <p data-only="whatsapp">Completás los datos, tocás el botón y se abre WhatsApp con el mensaje listo para enviarnos. Te respondemos con la disponibilidad y todos los detalles.</p>
+          <p data-only="online">Elegí el plan, cuántos son y una fecha con lugar. Te mandamos por mail el monto de la seña, y la reserva queda confirmada cuando la recibimos.</p>
         </header>
 
         <div class="booking__grid">
-          <form class="form reveal" id="bookingForm" novalidate>
-            <div class="field">
-              <label for="nombre">Nombre y apellido</label>
-              <input id="nombre" name="nombre" type="text" autocomplete="name" placeholder="Ej: Lucía Fernández" required />
-              <small class="field__error">Contanos tu nombre así sabemos quién escribe.</small>
-            </div>
+          <div class="booking__main">
+            <form class="form reveal" id="bookingForm" novalidate>
+              <fieldset class="field">
+                <legend class="label">Elegí tu itinerario</legend>
+                <div class="options">
+                  <label class="option">
+                    <input type="radio" name="itinerario" value="Mañana de campo" />
+                    <span><strong>Mañana de campo</strong><small>Desayuno, cabalgata de 2 h y almuerzo</small></span>
+                  </label>
+                  <label class="option">
+                    <input type="radio" name="itinerario" value="Tarde de campo" />
+                    <span><strong>Tarde de campo</strong><small>Almuerzo, cabalgata de 2 h y merienda</small></span>
+                  </label>
+                  <label class="option">
+                    <input type="radio" name="itinerario" value="Día completo" checked />
+                    <span><strong>Día completo</strong><small>Desayuno, cabalgata, almuerzo, segunda cabalgata y merienda</small></span>
+                  </label>
+                </div>
+              </fieldset>
 
-            <div class="field-row">
-              <div class="field">
-                <label for="fecha">Fecha</label>
-                <input id="fecha" name="fecha" type="date" required />
-                <small class="field__error">Elegí una fecha a partir de mañana.</small>
-              </div>
               <div class="field">
                 <span class="label">Personas</span>
                 <div class="people">
@@ -327,65 +339,94 @@
                   </div>
                 </div>
               </div>
-            </div>
 
-            <fieldset class="field">
-              <legend class="label">Elegí tu itinerario</legend>
-              <div class="options">
-                <label class="option">
-                  <input type="radio" name="itinerario" value="Mañana de campo" />
-                  <span><strong>Mañana de campo</strong><small>Desayuno, cabalgata de 2 h y almuerzo</small></span>
-                </label>
-                <label class="option">
-                  <input type="radio" name="itinerario" value="Tarde de campo" />
-                  <span><strong>Tarde de campo</strong><small>Almuerzo, cabalgata de 2 h y merienda</small></span>
-                </label>
-                <label class="option">
-                  <input type="radio" name="itinerario" value="Día completo" checked />
-                  <span><strong>Día completo</strong><small>Desayuno, cabalgata, almuerzo, segunda cabalgata y merienda</small></span>
-                </label>
+              <div class="field" data-only="whatsapp">
+                <label for="fecha">Fecha</label>
+                <input id="fecha" name="fecha" type="date" />
+                <small class="field__error">Elegí una fecha a partir de mañana.</small>
               </div>
-            </fieldset>
 
-            <div class="field-row field-row--even">
+              <div class="field" data-only="online" id="calField">
+                <span class="label">Fecha</span>
+                <div class="cal" id="calendar" aria-label="Calendario de disponibilidad"></div>
+                <small class="field__error" id="calError">Elegí una fecha con lugar en el calendario.</small>
+              </div>
+
+              <div class="field-row field-row--even">
+                <div class="field">
+                  <label for="menu">Menú del almuerzo</label>
+                  <select id="menu" name="menu">
+                    <option>Asado</option>
+                    <option>Empanadas</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="nivel">Experiencia a caballo</label>
+                  <select id="nivel" name="nivel">
+                    <option>Nunca monté</option>
+                    <option>Monté alguna vez</option>
+                    <option>Tengo experiencia</option>
+                    <option>Grupo mixto</option>
+                  </select>
+                </div>
+              </div>
+
+              <fieldset class="field">
+                <legend class="label">Alimentación</legend>
+                <div class="checks">
+                  <label class="check"><input type="checkbox" name="dieta" value="vegetarianos" /> Hay vegetarianos</label>
+                  <label class="check"><input type="checkbox" name="dieta" value="celíacos (sin TACC)" /> Hay celíacos</label>
+                </div>
+              </fieldset>
+
               <div class="field">
-                <label for="menu">Menú del almuerzo</label>
-                <select id="menu" name="menu">
-                  <option>Asado</option>
-                  <option>Empanadas</option>
-                </select>
+                <label for="nombre">Nombre y apellido</label>
+                <input id="nombre" name="nombre" type="text" autocomplete="name" placeholder="Ej: Lucía Fernández" />
+                <small class="field__error">Contanos tu nombre así sabemos quién reserva.</small>
               </div>
+
+              <div class="field-row field-row--even" data-only="online">
+                <div class="field">
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" autocomplete="email" placeholder="tu@email.com" />
+                  <small class="field__error">Revisá tu email: ahí te mandamos la seña y la confirmación.</small>
+                </div>
+                <div class="field">
+                  <label for="telefono">Teléfono</label>
+                  <input id="telefono" name="telefono" type="tel" autocomplete="tel" placeholder="Ej: 11 2345-6789" />
+                  <small class="field__error">Revisá tu teléfono.</small>
+                </div>
+              </div>
+
               <div class="field">
-                <label for="nivel">Experiencia a caballo</label>
-                <select id="nivel" name="nivel">
-                  <option>Nunca monté</option>
-                  <option>Monté alguna vez</option>
-                  <option>Tengo experiencia</option>
-                  <option>Grupo mixto</option>
-                </select>
+                <label for="comentarios">Comentarios <span class="optional">(opcional)</span></label>
+                <textarea id="comentarios" name="comentarios" rows="3" placeholder="¿Festejan algo? ¿Alguna consulta?"></textarea>
               </div>
-            </div>
 
-            <fieldset class="field">
-              <legend class="label">Alimentación</legend>
-              <div class="checks">
-                <label class="check"><input type="checkbox" name="dieta" value="vegetarianos" /> Hay vegetarianos</label>
-                <label class="check"><input type="checkbox" name="dieta" value="celíacos (sin TACC)" /> Hay celíacos</label>
+              <div class="hp" aria-hidden="true">
+                <label for="sitio">No completar</label>
+                <input id="sitio" name="sitio" type="text" tabindex="-1" autocomplete="off" />
               </div>
-            </fieldset>
 
-            <div class="field">
-              <label for="comentarios">Comentarios <span class="optional">(opcional)</span></label>
-              <textarea id="comentarios" name="comentarios" rows="3" placeholder="¿Festejan algo? ¿Alguna consulta?"></textarea>
+              <button type="submit" class="btn btn--wa btn--block" data-only="whatsapp">
+                <svg><use href="#i-wa"/></svg> Enviar reserva por WhatsApp
+              </button>
+              <button type="submit" class="btn btn--saddle btn--block" data-only="online" id="submitOnline">Enviar solicitud de reserva</button>
+              <p class="form__alert" id="formAlert" role="alert" hidden></p>
+              <p class="form__note" data-only="whatsapp">Tu reserva queda confirmada cuando te respondemos por WhatsApp.</p>
+              <p class="form__note" data-only="online">Todavía no pagás nada: primero te mandamos por mail el monto de la seña y cómo pagarla.</p>
+            </form>
+
+            <div class="done" id="bookingDone" tabindex="-1" hidden>
+              <span class="done__icon"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+              <h3>¡Recibimos tu solicitud!</h3>
+              <p id="doneText"></p>
+              <p class="done__demo" id="doneDemo" hidden></p>
+              <button type="button" class="btn btn--ghost" id="doneAgain">Hacer otra reserva</button>
             </div>
+          </div>
 
-            <button type="submit" class="btn btn--wa btn--block">
-              <svg><use href="#i-wa"/></svg> Enviar reserva por WhatsApp
-            </button>
-            <p class="form__note">Tu reserva queda confirmada cuando te respondemos por WhatsApp.</p>
-          </form>
-
-          <div class="preview reveal" aria-live="polite">
+          <div class="preview reveal" aria-live="polite" data-only="whatsapp">
             <div class="phone">
               <div class="phone__bar">
                 <span class="phone__avatar"><svg><use href="#i-shoe"/></svg></span>
@@ -397,6 +438,22 @@
             </div>
             <p class="preview__caption">Así nos llega tu mensaje por WhatsApp</p>
           </div>
+
+          <aside class="summary reveal" data-only="online" aria-live="polite">
+            <h3>Tu reserva</h3>
+            <dl class="summary__list">
+              <div><dt>Plan</dt><dd id="sumPlan">—</dd></div>
+              <div><dt>Fecha</dt><dd id="sumFecha">Elegí una fecha</dd></div>
+              <div><dt>Personas</dt><dd id="sumPersonas">—</dd></div>
+              <div><dt>Almuerzo</dt><dd id="sumMenu">—</dd></div>
+            </dl>
+            <div class="summary__sena">
+              <span>Seña a pagar</span>
+              <strong id="sumSena">—</strong>
+            </div>
+            <p class="summary__note">La seña depende del plan y de la cantidad de personas. Te mandamos por mail cómo pagarla; cuando la recibimos, te confirmamos la reserva.</p>
+            <a class="summary__wa" id="summaryWa" href="https://wa.me/5491168628703" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg> ¿Tenés una consulta? Escribinos por WhatsApp</a>
+          </aside>
         </div>
       </div>
     </section>
@@ -436,7 +493,8 @@
           </details>
           <details class="reveal">
             <summary>¿Cómo pago y confirmo?</summary>
-            <p>Mandás tu reserva desde esta página y te respondemos con la disponibilidad, el valor y la forma de pago.</p>
+            <p data-only="whatsapp">Mandás tu reserva desde esta página y te respondemos con la disponibilidad, el valor y la forma de pago.</p>
+            <p data-only="online">Elegís una fecha con lugar y mandás tu solicitud desde esta página. Te llega un mail con el monto de la seña, que depende del plan y de la cantidad de personas, y cómo pagarla. Cuando la recibimos, te confirmamos la reserva por mail.</p>
           </details>
         </div>
       </div>
@@ -474,11 +532,15 @@
     </div>
     <div class="container footer__bottom">
       <span>© <span id="year"></span> Cabalgatas por el parque</span>
+      <a class="footer__admin" href="admin.html"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg> Administración</a>
     </div>
   </footer>
 
   <a class="wa-float" href="#reservar" aria-label="Reservar por WhatsApp"><svg><use href="#i-wa"/></svg></a>
 
+  <script src="js/config.js"></script>
+  <script src="js/reservas-core.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

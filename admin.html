@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Administración · Cabalgatas por el parque</title>
+  <meta name="theme-color" content="#2f3b2a" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐴</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="admin">
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-shoe" viewBox="0 0 24 24">
+        <path d="M6 20.5C4 18 3 15 3 11.5 3 6.5 7 3 12 3s9 3.5 9 8.5c0 3.5-1 6.5-3 9h-3.2c1.9-2.6 2.8-5.5 2.8-8.7 0-3.3-2.3-5.6-5.6-5.6S6.4 8.5 6.4 11.8c0 3.2.9 6.1 2.8 8.7z" fill="currentColor"/>
+        <circle cx="5.8" cy="13" r=".8" fill="#fbf7f0"/><circle cx="18.2" cy="13" r=".8" fill="#fbf7f0"/>
+        <circle cx="7.2" cy="7.8" r=".8" fill="#fbf7f0"/><circle cx="16.8" cy="7.8" r=".8" fill="#fbf7f0"/>
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="admin-bar">
+    <div class="container admin-bar__inner">
+      <a href="./" class="brand" aria-label="Volver al sitio">
+        <span class="brand__mark"><svg><use href="#i-shoe"/></svg></span>
+        <span class="brand__name">Cabalgatas<em>Panel de administración</em></span>
+      </a>
+      <div class="admin-bar__actions">
+        <a href="./" class="btn btn--ghost btn--sm">Ver el sitio</a>
+        <button type="button" class="btn btn--ghost btn--sm" id="logout" hidden>Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+
+    <!-- Sistema sin conectar -->
+    <section class="admin-card admin-card--narrow" id="viewSetup" hidden>
+      <span class="admin-card__icon"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
+      <h1>El sistema de reservas todavía no está conectado</h1>
+      <p>Mientras tanto, las reservas de la página siguen llegando por WhatsApp. Para que se registren acá hay que instalar el servidor en una cuenta de Google y pegar su dirección en <code>js/config.js</code>. Los pasos están en <code>apps-script/LEEME.md</code>.</p>
+      <p>Podés probar cómo funciona con datos de ejemplo. Quedan guardados solo en este navegador y no se manda ningún mail.</p>
+      <button type="button" class="btn btn--saddle" id="enterDemo">Probar con datos de ejemplo</button>
+    </section>
+
+    <!-- Ingreso -->
+    <section class="admin-card admin-card--narrow" id="viewLogin" hidden>
+      <span class="admin-card__icon"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
+      <h1>Ingresar al panel</h1>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn--saddle btn--block" id="loginBtn">Entrar</button>
+        <p class="form__alert" id="loginError" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <!-- Panel -->
+    <section id="viewPanel" hidden>
+      <div class="tabs" role="tablist" aria-label="Secciones del panel">
+        <button type="button" role="tab" class="tab is-active" data-tab="solicitudes" aria-selected="true">Solicitudes <span class="tab__badge" id="badgePendientes" hidden></span></button>
+        <button type="button" role="tab" class="tab" data-tab="calendario" aria-selected="false">Calendario</button>
+        <button type="button" role="tab" class="tab" data-tab="config" aria-selected="false">Caballos y señas</button>
+      </div>
+
+      <!-- Solicitudes -->
+      <div class="tab-panel" id="tab-solicitudes" role="tabpanel">
+        <div class="panel-head">
+          <div>
+            <h1>Solicitudes de reserva</h1>
+            <p>Al aceptar, el sistema revisa que el grupo todavía entre y ocupa los caballos. Al cliente le llega un mail en los dos casos.</p>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="reload">Actualizar</button>
+        </div>
+        <div class="filters" role="group" aria-label="Filtrar solicitudes">
+          <button type="button" class="filter is-active" data-filter="pendiente">Pendientes</button>
+          <button type="button" class="filter" data-filter="aceptada">Aceptadas</button>
+          <button type="button" class="filter" data-filter="rechazada">Rechazadas</button>
+          <button type="button" class="filter" data-filter="todas">Todas</button>
+        </div>
+        <div class="req-list" id="reqList" aria-live="polite"></div>
+      </div>
+
+      <!-- Calendario -->
+      <div class="tab-panel" id="tab-calendario" role="tabpanel" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>Ocupación de caballos</h1>
+            <p>Caballos libres por turno, contando solo las reservas aceptadas.</p>
+          </div>
+        </div>
+        <div class="occ">
+          <div class="occ__head">
+            <button type="button" class="cal__nav" data-occ-nav="-1" aria-label="Mes anterior">‹</button>
+            <strong class="cal__title" id="occTitle"></strong>
+            <button type="button" class="cal__nav" data-occ-nav="1" aria-label="Mes siguiente">›</button>
+          </div>
+          <div class="occ__grid" id="occGrid"></div>
+          <div class="occ__legend">
+            <span><i class="is-ok"></i>Con lugar</span>
+            <span><i class="is-low"></i>Quedan pocos</span>
+            <span><i class="is-full"></i>Completo</span>
+            <span><i class="is-closed"></i>Cerrado</span>
+            <span><i class="is-ex"></i>Día con excepción</span>
+          </div>
+        </div>
+        <div class="occ-day" id="occDay" hidden></div>
+      </div>
+
+      <!-- Configuración -->
+      <div class="tab-panel" id="tab-config" role="tabpanel" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>Caballos y señas</h1>
+            <p>Lo que cargues acá define qué fechas aparecen con lugar en la página y cuánto se cobra de seña.</p>
+          </div>
+        </div>
+        <form id="configForm" class="config" novalidate>
+          <section class="admin-card">
+            <h2>Caballos por día</h2>
+            <p class="admin-card__help">Cantidad normal de caballos disponibles en cada turno. Poné 0 en los días que no trabajan.</p>
+            <table class="cfg-table">
+              <thead><tr><th>Día</th><th>Mañana</th><th>Tarde</th></tr></thead>
+              <tbody id="cfgCaballos"></tbody>
+            </table>
+          </section>
+
+          <section class="admin-card">
+            <h2>Excepciones</h2>
+            <p class="admin-card__help">Fechas con otra cantidad de caballos: feriados, días cerrados o días con menos caballos. Pisan el valor normal de ese día.</p>
+            <div class="ex-add">
+              <div class="field"><label for="exFecha">Fecha</label><input id="exFecha" type="date" /></div>
+              <div class="field"><label for="exM">Mañana</label><input id="exM" type="number" min="0" value="0" inputmode="numeric" /></div>
+              <div class="field"><label for="exT">Tarde</label><input id="exT" type="number" min="0" value="0" inputmode="numeric" /></div>
+              <button type="button" class="btn btn--ghost btn--sm" id="exAdd">Agregar</button>
+            </div>
+            <ul class="ex-list" id="exList"></ul>
+          </section>
+
+          <section class="admin-card">
+            <h2>Señas por persona</h2>
+            <p class="admin-card__help">Monto de seña por adulto y por niño en cada plan. La página la calcula sola según la cantidad de personas.</p>
+            <table class="cfg-table">
+              <thead><tr><th>Plan</th><th>Por adulto ($)</th><th>Por niño ($)</th></tr></thead>
+              <tbody id="cfgSenas"></tbody>
+            </table>
+            <label class="check cfg-check"><input type="checkbox" id="cfgNinos" /> Cada niño ocupa un caballo</label>
+          </section>
+
+          <section class="admin-card">
+            <h2>Mails</h2>
+            <div class="field">
+              <label for="cfgEmail">Email que recibe los avisos de nuevas solicitudes</label>
+              <input id="cfgEmail" type="email" placeholder="tu@email.com" />
+            </div>
+            <div class="field">
+              <label for="cfgPago">Cómo pagar la seña <span class="optional">(va en el mail que recibe el cliente)</span></label>
+              <textarea id="cfgPago" rows="3" placeholder="Ej: Transferí la seña al alias … y respondé este mail con el comprobante."></textarea>
+            </div>
+          </section>
+
+          <div class="config__save">
+            <button type="submit" class="btn btn--saddle" id="saveConfig">Guardar cambios</button>
+            <span class="config__status" id="configStatus" role="status"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/reservas-core.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

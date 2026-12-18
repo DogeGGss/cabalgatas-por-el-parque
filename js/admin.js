@@ -1,0 +1,460 @@
+// Cabalgatas por el parque · panel de administración
+(() => {
+  const Core = window.ReservasCore;
+  const Api = window.CPPApi;
+  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const TOKEN_KEY = "cpp-admin-token";
+  const ORDEN_DIAS = [1, 2, 3, 4, 5, 6, 0]; // lunes primero
+  const hoy = () => Core.iso(new Date());
+
+  const state = {
+    token: null,
+    reservas: [],
+    filtro: "pendiente",
+    config: null,
+    occMonth: (() => { const d = new Date(); d.setDate(1); return d; })(),
+    occDias: {},
+    occSelected: null
+  };
+
+  /* ---------- Vistas y avisos ---------- */
+  const views = { setup: $("#viewSetup"), login: $("#viewLogin"), panel: $("#viewPanel") };
+  function show(name) {
+    Object.entries(views).forEach(([k, el]) => { el.hidden = k !== name; });
+    $("#logout").hidden = name !== "panel" || Api.isDemo();
+  }
+
+  let toastTimer = null;
+  function toast(msg, tipo) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.className = "toast" + (tipo ? ` toast--${tipo}` : "");
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 7000);
+  }
+
+  // Si la sesión venció, vuelve a pedir la contraseña
+  function authError(e) {
+    if (e.code !== "auth") return false;
+    sessionStorage.removeItem(TOKEN_KEY);
+    state.token = null;
+    show("login");
+    const box = $("#loginError");
+    box.textContent = e.message;
+    box.hidden = false;
+    return true;
+  }
+
+  /* ---------- Inicio ---------- */
+  function init() {
+    if (Api.isDemo()) Api.mountDemoBar({ enPanel: true });
+    if (!Api.isEnabled()) { show("setup"); return; }
+    if (Api.isDemo()) { state.token = "demo"; openPanel(); return; }
+    state.token = sessionStorage.getItem(TOKEN_KEY);
+    if (state.token) { openPanel(); return; }
+    show("login");
+    $("#password").focus();
+  }
+
+  function openPanel() {
+    show("panel");
+    loadReservas();
+  }
+
+  $("#enterDemo").addEventListener("click", () => {
+    if (Api.enterDemo()) window.location.reload();
+    else toast("Este navegador no permite guardar datos, así que no se puede usar el modo demo.", "error");
+  });
+
+  $("#loginForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const btn = $("#loginBtn");
+    const box = $("#loginError");
+    const pw = $("#password").value;
+    box.hidden = true;
+    if (!pw) { box.textContent = "Escribí la contraseña."; box.hidden = false; return; }
+    btn.disabled = true;
+    btn.textContent = "Entrando…";
+    try {
+      const res = await Api.login(pw);
+      state.token = res.token;
+      sessionStorage.setItem(TOKEN_KEY, res.token);
+      $("#password").value = "";
+      openPanel();
+    } catch (e) {
+      box.textContent = e.message;
+      box.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Entrar";
+    }
+  });
+
+  $("#logout").addEventListener("click", () => {
+    sessionStorage.removeItem(TOKEN_KEY);
+    state.token = null;
+    show("login");
+  });
+
+  /* ---------- Pestañas ---------- */
+  $$(".tab").forEach((tab) => tab.addEventListener("click", () => {
+    const name = tab.dataset.tab;
+    $$(".tab").forEach((t) => {
+      const active = t === tab;
+      t.classList.toggle("is-active", active);
+      t.setAttribute("aria-selected", String(active));
+    });
+    $$(".tab-panel").forEach((p) => { p.hidden = p.id !== `tab-${name}`; });
+    if (name === "solicitudes") loadReservas();
+    if (name === "calendario") loadOcupacion();
+    if (name === "config") loadConfig();
+  }));
+
+  /* ---------- Solicitudes ---------- */
+  const ESTADO_TXT = { pendiente: "Pendiente", aceptada: "Aceptada", rechazada: "Rechazada" };
+  const VACIO_TXT = {
+    pendiente: "No hay solicitudes pendientes.",
+    aceptada: "Todavía no hay reservas aceptadas.",
+    rechazada: "No hay solicitudes rechazadas.",
+    todas: "Todavía no llegó ninguna solicitud."
+  };
+
+  async function loadReservas() {
+    const list = $("#reqList");
+    if (!state.reservas.length) list.innerHTML = `<p class="empty">Cargando solicitudes…</p>`;
+    try {
+      const res = await Api.listar(state.token);
+      state.reservas = res.reservas || [];
+      renderReservas();
+    } catch (e) {
+      if (!authError(e)) list.innerHTML = `<p class="empty empty--error">${esc(e.message)}</p>`;
+    }
+  }
+
+  $$(".filter").forEach((btn) => btn.addEventListener("click", () => {
+    state.filtro = btn.dataset.filter;
+    $$(".filter").forEach((b) => b.classList.toggle("is-active", b === btn));
+    renderReservas();
+  }));
+  $("#reload").addEventListener("click", loadReservas);
+
+  const telLink = (digitos) => {
+    const d = String(digitos || "");
+    const wa = d.startsWith("54") ? d : d.length === 10 ? `549${d}` : d;
+    return `<a href="tel:+${esc(wa)}">${esc(d)}</a> · <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`;
+  };
+  const fechaHora = (isoTxt) => {
+    const d = new Date(isoTxt);
+    if (isNaN(d)) return "";
+    return `${Core.formatearFecha(Core.iso(d))}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} h`;
+  };
+
+  function renderReservas() {
+    const pendientes = state.reservas.filter((r) => r.estado === "pendiente");
+    const badge = $("#badgePendientes");
+    badge.textContent = pendientes.length;
+    badge.hidden = pendientes.length === 0;
+
+    const lista = state.reservas
+      .filter((r) => state.filtro === "todas" || r.estado === state.filtro)
+      .sort((a, b) => {
+        if (state.filtro === "pendiente") return a.fecha.localeCompare(b.fecha) || String(a.creada).localeCompare(String(b.creada));
+        return b.fecha.localeCompare(a.fecha);
+      });
+
+    const list = $("#reqList");
+    if (!lista.length) { list.innerHTML = `<p class="empty">${VACIO_TXT[state.filtro]}</p>`; return; }
+    list.innerHTML = lista.map(cardHtml).join("");
+  }
+
+  function cardHtml(r) {
+    const pasada = r.fecha < hoy();
+    const filas = [
+      ["Nombre", esc(r.nombre)],
+      ["Email", `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`],
+      ["Teléfono", telLink(r.telefono)],
+      ["Personas", `${esc(Core.describirPersonas(Number(r.adultos), Number(r.ninos)))} · ${esc(r.caballos)} caballos`],
+      ["Seña", Number(r.sena) > 0 ? Core.formatearPesos(r.sena) : "A definir"],
+      ["Almuerzo", `Menú de ${esc(String(r.menu).toLowerCase())}`],
+      ["Experiencia", esc(r.nivel)]
+    ];
+    if (r.dieta) filas.push(["Alimentación", `Hay ${esc(r.dieta)}`]);
+    if (r.comentarios) filas.push(["Comentarios", esc(r.comentarios)]);
+    filas.push(["Recibida", esc(fechaHora(r.creada))]);
+    if (r.estado !== "pendiente" && r.resuelta) filas.push([r.estado === "aceptada" ? "Aceptada" : "Rechazada", esc(fechaHora(r.resuelta))]);
+    if (r.motivo) filas.push(["Motivo", esc(r.motivo)]);
+
+    let avisos = "";
+    let acciones = "";
+    if (r.estado === "pendiente") {
+      if (pasada) avisos = `<p class="req__warn">La fecha de esta solicitud ya pasó.</p>`;
+      else if (r.entra === false) avisos = `<p class="req__warn">Ya no hay lugar para este grupo en esa fecha: otra reserva aceptada ocupó los caballos.</p>`;
+      const puedeAceptar = !pasada && r.entra !== false;
+      acciones = `
+        <div class="req__actions">
+          <button type="button" class="btn btn--saddle btn--sm" data-accept="${esc(r.id)}" ${puedeAceptar ? "" : "disabled"}>Aceptar</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-reject-open="${esc(r.id)}">Rechazar</button>
+        </div>
+        <div class="req__reject" data-reject-box="${esc(r.id)}" hidden>
+          <label for="motivo-${esc(r.id)}">Motivo <span class="optional">(opcional, va en el mail al cliente)</span></label>
+          <textarea id="motivo-${esc(r.id)}" rows="2" maxlength="500" placeholder="Ej: Ese día no tenemos lugar para un grupo tan grande."></textarea>
+          <div class="req__actions">
+            <button type="button" class="btn btn--sm req__danger" data-reject="${esc(r.id)}">Confirmar rechazo</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-reject-cancel="${esc(r.id)}">Cancelar</button>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <article class="req req--${esc(r.estado)}">
+        <header class="req__head">
+          <div>
+            <span class="req__date">${esc(Core.formatearFecha(r.fecha))}</span>
+            <h3>${esc(r.plan)} · ${esc(Core.describirPersonas(Number(r.adultos), Number(r.ninos)))}</h3>
+          </div>
+          <span class="badge badge--${esc(r.estado)}">${ESTADO_TXT[r.estado] || esc(r.estado)}</span>
+        </header>
+        <dl class="req__grid">${filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        ${avisos}${acciones}
+      </article>`;
+  }
+
+  $("#reqList").addEventListener("click", async (ev) => {
+    const t = ev.target;
+    const accept = t.closest("[data-accept]");
+    const open = t.closest("[data-reject-open]");
+    const cancel = t.closest("[data-reject-cancel]");
+    const reject = t.closest("[data-reject]");
+
+    if (open || cancel) {
+      const id = (open || cancel).dataset.rejectOpen || (open || cancel).dataset.rejectCancel;
+      const box = $(`[data-reject-box="${CSS.escape(id)}"]`);
+      box.hidden = Boolean(cancel);
+      if (open) box.querySelector("textarea").focus();
+      return;
+    }
+
+    if (accept) {
+      const r = state.reservas.find((x) => x.id === accept.dataset.accept);
+      if (!r) return;
+      const turnos = Core.PLANES[r.plan].turnos.map((x) => Core.TURNOS[x].toLowerCase()).join(" y ");
+      if (!window.confirm(`¿Aceptar la reserva de ${r.nombre}?\n\nSe ocupan ${r.caballos} caballos el ${Core.formatearFecha(r.fecha).toLowerCase()} (turno ${turnos}) y le llega la confirmación por mail.`)) return;
+      accept.disabled = true;
+      accept.textContent = "Aceptando…";
+      try {
+        const res = await Api.aceptar(state.token, r.id);
+        toast(res.demoAviso || `Reserva aceptada. Le avisamos a ${r.nombre} por mail.`, "ok");
+      } catch (e) {
+        if (authError(e)) return;
+        toast(e.message, "error");
+      }
+      state.occDias = {};
+      loadReservas();
+      return;
+    }
+
+    if (reject) {
+      const id = reject.dataset.reject;
+      const r = state.reservas.find((x) => x.id === id);
+      const motivo = $(`#motivo-${CSS.escape(id)}`).value;
+      reject.disabled = true;
+      reject.textContent = "Rechazando…";
+      try {
+        const res = await Api.rechazar(state.token, id, motivo);
+        toast(res.demoAviso || `Solicitud rechazada. Le avisamos a ${r ? r.nombre : "la persona"} por mail.`, "ok");
+      } catch (e) {
+        if (authError(e)) return;
+        toast(e.message, "error");
+      }
+      loadReservas();
+    }
+  });
+
+  /* ---------- Calendario de ocupación ---------- */
+  const WEEK = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"];
+
+  async function loadOcupacion() {
+    const y = state.occMonth.getFullYear(), m = state.occMonth.getMonth();
+    $("#occTitle").textContent = `${Core.MESES[m].charAt(0).toUpperCase()}${Core.MESES[m].slice(1)} ${y}`;
+    $("#occGrid").classList.add("is-loading");
+    try {
+      const [occ] = await Promise.all([
+        Api.ocupacion(state.token, Core.iso(new Date(y, m, 1)), Core.iso(new Date(y, m + 1, 0))),
+        state.reservas.length ? null : Api.listar(state.token).then((r) => { state.reservas = r.reservas || []; })
+      ]);
+      state.occDias = occ.dias || {};
+      renderOcc();
+    } catch (e) {
+      if (!authError(e)) $("#occGrid").innerHTML = `<p class="empty empty--error">${esc(e.message)}</p>`;
+    } finally {
+      $("#occGrid").classList.remove("is-loading");
+    }
+  }
+
+  function turnoHtml(nombre, cap, ocup) {
+    if (cap === 0) return `<span class="occ__t is-closed">${nombre} —</span>`;
+    const libres = Math.max(0, cap - ocup);
+    const cls = libres === 0 ? "is-full" : libres <= Math.max(2, Math.floor(cap / 4)) ? "is-low" : "is-ok";
+    return `<span class="occ__t ${cls}" title="${libres} libres de ${cap}">${nombre} <b>${libres}</b><small>/${cap}</small></span>`;
+  }
+
+  function renderOcc() {
+    const y = state.occMonth.getFullYear(), m = state.occMonth.getMonth();
+    const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+    const dias = new Date(y, m + 1, 0).getDate();
+    const pendientesPorDia = {};
+    state.reservas.forEach((r) => { if (r.estado === "pendiente") pendientesPorDia[r.fecha] = (pendientesPorDia[r.fecha] || 0) + 1; });
+
+    let html = WEEK.map((d) => `<span class="occ__dow">${d}</span>`).join("");
+    for (let i = 0; i < offset; i++) html += `<span></span>`;
+    for (let d = 1; d <= dias; d++) {
+      const f = Core.iso(new Date(y, m, d));
+      const info = state.occDias[f];
+      if (!info) { html += `<span class="occ__day is-past"><span class="occ__num">${d}</span></span>`; continue; }
+      const pend = pendientesPorDia[f] || 0;
+      const cls = ["occ__day", f < hoy() ? "is-past" : "", info.excepcion ? "is-ex" : "", f === state.occSelected ? "is-selected" : ""].filter(Boolean).join(" ");
+      html += `<button type="button" class="${cls}" data-fecha="${f}">
+        <span class="occ__num">${d}${pend ? `<i class="occ__pend" title="${pend} pendiente(s)">${pend}</i>` : ""}</span>
+        ${turnoHtml("M", info.cap.m, info.occ.m)}
+        ${turnoHtml("T", info.cap.t, info.occ.t)}
+      </button>`;
+    }
+    $("#occGrid").innerHTML = html;
+    if (state.occSelected && state.occDias[state.occSelected]) renderOccDay(state.occSelected);
+  }
+
+  function renderOccDay(f) {
+    const info = state.occDias[f];
+    const box = $("#occDay");
+    const delDia = state.reservas.filter((r) => r.fecha === f && r.estado !== "rechazada")
+      .sort((a, b) => (a.estado === b.estado ? 0 : a.estado === "aceptada" ? -1 : 1));
+    const fila = (nombre, cap, ocup) => `<li><strong>${nombre}</strong> ${cap === 0 ? "cerrado" : `${Math.max(0, cap - ocup)} libres de ${cap} (${ocup} ocupados)`}</li>`;
+    box.innerHTML = `
+      <h2>${esc(Core.formatearFecha(f))}${info.excepcion ? ` <span class="badge badge--ex">Excepción</span>` : ""}</h2>
+      <ul class="occ-day__turnos">${fila("Mañana:", info.cap.m, info.occ.m)}${fila("Tarde:", info.cap.t, info.occ.t)}</ul>
+      ${delDia.length ? `<ul class="occ-day__list">${delDia.map((r) => `
+        <li><span class="badge badge--${esc(r.estado)}">${ESTADO_TXT[r.estado]}</span>
+        <span>${esc(r.plan)} · ${esc(Core.describirPersonas(Number(r.adultos), Number(r.ninos)))} · ${esc(r.nombre)}</span></li>`).join("")}</ul>`
+        : `<p class="empty">No hay reservas para este día.</p>`}`;
+    box.hidden = false;
+  }
+
+  $$("[data-occ-nav]").forEach((b) => b.addEventListener("click", () => {
+    state.occMonth.setMonth(state.occMonth.getMonth() + Number(b.dataset.occNav));
+    state.occSelected = null;
+    $("#occDay").hidden = true;
+    loadOcupacion();
+  }));
+
+  $("#occGrid").addEventListener("click", (ev) => {
+    const day = ev.target.closest("button.occ__day");
+    if (!day) return;
+    state.occSelected = day.dataset.fecha;
+    $$(".occ__day.is-selected").forEach((d) => d.classList.remove("is-selected"));
+    day.classList.add("is-selected");
+    renderOccDay(state.occSelected);
+  });
+
+  /* ---------- Configuración: caballos, excepciones y señas ---------- */
+  async function loadConfig() {
+    $("#configStatus").textContent = "Cargando…";
+    try {
+      const res = await Api.leerConfig(state.token);
+      state.config = res.config;
+      renderConfig();
+      $("#configStatus").textContent = "";
+    } catch (e) {
+      if (!authError(e)) $("#configStatus").textContent = e.message;
+    }
+  }
+
+  const numInput = (attrs, value, label) =>
+    `<input type="number" min="0" inputmode="numeric" ${attrs} value="${Number(value) || 0}" aria-label="${esc(label)}" />`;
+
+  function renderConfig() {
+    const c = state.config;
+    $("#cfgCaballos").innerHTML = ORDEN_DIAS.map((i) => {
+      const dia = Core.DIAS[i].charAt(0).toUpperCase() + Core.DIAS[i].slice(1);
+      return `<tr><th scope="row">${dia}</th>
+        <td>${numInput(`data-dia="${i}" data-turno="m"`, c.caballos[i].m, `${dia}, mañana`)}</td>
+        <td>${numInput(`data-dia="${i}" data-turno="t"`, c.caballos[i].t, `${dia}, tarde`)}</td></tr>`;
+    }).join("");
+    $("#cfgSenas").innerHTML = Object.keys(Core.PLANES).map((p) => `<tr><th scope="row">${esc(p)}</th>
+      <td>${numInput(`data-plan="${esc(p)}" data-tipo="adulto"`, c.senas[p].adulto, `${p}, por adulto`)}</td>
+      <td>${numInput(`data-plan="${esc(p)}" data-tipo="nino"`, c.senas[p].nino, `${p}, por niño`)}</td></tr>`).join("");
+    $("#cfgNinos").checked = c.ninosOcupanCaballo;
+    $("#cfgEmail").value = c.emailAvisos;
+    $("#cfgPago").value = c.instruccionesPago;
+    $("#exFecha").min = Core.primeraFecha(hoy());
+    renderExcepciones();
+  }
+
+  function renderExcepciones() {
+    const ex = state.config.excepciones;
+    const fechas = Object.keys(ex).filter((f) => f >= hoy()).sort();
+    $("#exList").innerHTML = fechas.length
+      ? fechas.map((f) => `<li>
+          <span><strong>${esc(Core.formatearFecha(f))}</strong> · ${ex[f].m === 0 && ex[f].t === 0 ? "Cerrado" : `Mañana ${ex[f].m} · Tarde ${ex[f].t}`}</span>
+          <button type="button" class="btn btn--ghost btn--sm" data-ex-del="${f}">Quitar</button></li>`).join("")
+      : `<li class="empty">No hay excepciones cargadas.</li>`;
+  }
+
+  const markDirty = () => { $("#configStatus").textContent = "Hay cambios sin guardar."; };
+  $("#configForm").addEventListener("input", (ev) => { if (!ev.target.closest(".ex-add")) markDirty(); });
+
+  $("#exAdd").addEventListener("click", () => {
+    const f = $("#exFecha").value;
+    if (!Core.esIso(f) || f < hoy()) { toast("Elegí una fecha desde hoy en adelante para la excepción.", "error"); return; }
+    state.config.excepciones[f] = { m: Math.max(0, Number($("#exM").value) || 0), t: Math.max(0, Number($("#exT").value) || 0) };
+    $("#exFecha").value = "";
+    renderExcepciones();
+    markDirty();
+  });
+
+  $("#exList").addEventListener("click", (ev) => {
+    const del = ev.target.closest("[data-ex-del]");
+    if (!del) return;
+    delete state.config.excepciones[del.dataset.exDel];
+    renderExcepciones();
+    markDirty();
+  });
+
+  function readConfigForm() {
+    const c = JSON.parse(JSON.stringify(state.config));
+    $$("#cfgCaballos input").forEach((inp) => { c.caballos[Number(inp.dataset.dia)][inp.dataset.turno] = Number(inp.value) || 0; });
+    $$("#cfgSenas input").forEach((inp) => { c.senas[inp.dataset.plan][inp.dataset.tipo] = Number(inp.value) || 0; });
+    c.ninosOcupanCaballo = $("#cfgNinos").checked;
+    c.emailAvisos = $("#cfgEmail").value.trim();
+    c.instruccionesPago = $("#cfgPago").value.trim();
+    // Las excepciones de fechas pasadas ya no sirven
+    Object.keys(c.excepciones).forEach((f) => { if (f < hoy()) delete c.excepciones[f]; });
+    return c;
+  }
+
+  $("#configForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const email = $("#cfgEmail").value.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast("Revisá el email de avisos.", "error"); $("#cfgEmail").focus(); return; }
+    const btn = $("#saveConfig");
+    btn.disabled = true;
+    btn.textContent = "Guardando…";
+    try {
+      const res = await Api.guardarConfig(state.token, readConfigForm());
+      state.config = res.config;
+      renderConfig();
+      state.occDias = {};
+      $("#configStatus").textContent = "Cambios guardados.";
+      toast("Listo: la página ya muestra la disponibilidad con estos valores.", "ok");
+    } catch (e) {
+      if (!authError(e)) toast(e.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Guardar cambios";
+    }
+  });
+
+  init();
+})();

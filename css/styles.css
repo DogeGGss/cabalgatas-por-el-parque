@@ -31,6 +31,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 8px); }
 
@@ -498,7 +499,7 @@ p { margin: 0 0 1em; }
   padding: 0;
 }
 .optional { font-weight: 400; color: var(--muted); }
-input[type="text"], input[type="date"], select, textarea {
+input[type="text"], input[type="date"], input[type="email"], input[type="tel"], input[type="password"], input[type="number"], select, textarea {
   width: 100%;
   padding: .85rem 1rem;
   font: inherit;
@@ -567,6 +568,139 @@ input:focus, select:focus, textarea:focus {
 .check input { width: 18px; height: 18px; accent-color: var(--saddle); }
 
 .form__note { margin: .9rem 0 0; text-align: center; font-size: .88rem; color: var(--muted); }
+.form__alert {
+  margin: .9rem 0 0;
+  padding: .8rem 1rem;
+  border-radius: var(--radius-sm);
+  background: #fbe9e4;
+  color: #8c2f1f;
+  font-size: .92rem;
+}
+
+/* Modo de reserva: WhatsApp (sin sistema) u online (con calendario) */
+body:not(.reservas-online) [data-only="online"],
+body.reservas-online [data-only="whatsapp"] { display: none !important; }
+
+/* Campo trampa para robots */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- Calendario de disponibilidad ---------- */
+.cal {
+  max-width: 480px;
+  background: var(--paper);
+  border: 1.5px solid var(--sand);
+  border-radius: var(--radius-sm);
+  padding: .9rem;
+}
+.field.has-error .cal { border-color: #b0412e; }
+.cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+.cal__title { font: 600 1.1rem/1 var(--font-display); }
+.cal__nav {
+  width: 36px; height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--saddle-dark);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.cal__nav:hover:not(:disabled) { background: var(--sand); }
+.cal__nav:disabled { opacity: .35; cursor: default; }
+.cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; }
+.cal__dow { text-align: center; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: .2rem 0; }
+.cal__day {
+  height: 42px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  font: 600 .95rem/1 var(--font-body);
+  color: var(--ink);
+  cursor: default;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.cal__day.is-out { color: #c9bba6; }
+.cal__day.is-full { color: #b9a58b; text-decoration: line-through; text-decoration-color: rgba(176, 65, 46, .5); }
+.cal__day.is-free { background: #e7efdc; color: #2f4a1f; cursor: pointer; }
+.cal__day.is-free:hover { border-color: var(--sage); }
+.cal__day.is-selected { background: var(--saddle); color: var(--paper); border-color: var(--saddle); }
+.cal__day:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
+.cal__grid.is-loading .cal__day:not(.is-out) { background: var(--cream); color: #b9a58b; animation: calPulse 1.2s ease-in-out infinite alternate; }
+@keyframes calPulse { to { opacity: .55; } }
+.cal__foot { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem; margin-top: .8rem; font-size: .82rem; color: var(--muted); }
+.cal__key { display: inline-flex; align-items: center; gap: .4rem; }
+.cal__key i { width: 14px; height: 14px; border-radius: 4px; }
+.cal__key i.is-free { background: #e7efdc; border: 1px solid #b9cba3; }
+.cal__key i.is-full { background: var(--cream); border: 1px solid var(--sand); }
+.cal__status { margin-left: auto; font-weight: 600; color: var(--saddle); }
+
+/* ---------- Resumen de la reserva ---------- */
+.summary {
+  position: sticky;
+  top: calc(var(--nav-h) + 1.5rem);
+  background: #fff;
+  border: 1px solid #efe3cf;
+  border-radius: 24px;
+  padding: 1.8rem;
+  box-shadow: var(--shadow);
+}
+.summary h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+.summary__list { margin: 0; display: grid; gap: .7rem; }
+.summary__list div { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .7rem; border-bottom: 1px dashed var(--sand); }
+.summary__list dt { color: var(--muted); font-size: .92rem; }
+.summary__list dd { margin: 0; font-weight: 600; text-align: right; }
+.summary__sena {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-top: 1.2rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(160deg, var(--saddle) 0%, var(--saddle-dark) 100%);
+  color: var(--paper);
+}
+.summary__sena strong { font: 600 1.5rem/1 var(--font-display); }
+.summary__note { margin: 1rem 0 0; font-size: .88rem; color: var(--muted); }
+.summary__wa {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--sand);
+  font-weight: 600;
+  font-size: .92rem;
+  color: var(--wa-dark);
+  text-decoration: none;
+}
+.summary__wa svg { width: 20px; height: 20px; flex: none; }
+.summary__wa:hover { text-decoration: underline; }
+
+/* ---------- Solicitud enviada ---------- */
+.done {
+  background: #fff;
+  border: 1px solid #efe3cf;
+  border-radius: 24px;
+  padding: clamp(1.8rem, 4vw, 2.8rem);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.done:focus { outline: none; }
+.done__icon {
+  display: grid;
+  place-items: center;
+  width: 64px; height: 64px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  background: #e7efdc;
+  color: #2f4a1f;
+}
+.done__icon svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.done h3 { font-size: 1.7rem; }
+.done p { color: var(--muted); }
+.done p strong { color: var(--ink); }
+.done__demo { padding: .8rem 1rem; border-radius: var(--radius-sm); background: #fff6e2; color: #7a5a17 !important; font-size: .9rem; }
 
 /* Vista previa del mensaje */
 .preview { position: sticky; top: calc(var(--nav-h) + 1.5rem); }
@@ -674,7 +808,49 @@ input:focus, select:focus, textarea:focus {
   padding-top: 1.5rem;
   border-top: 1px solid rgba(251, 247, 240, .12);
   font-size: .85rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .8rem;
 }
+.footer__admin { display: inline-flex; align-items: center; gap: .4rem; opacity: .75; }
+.footer__admin:hover { opacity: 1; }
+.footer__admin svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Franja del modo demo ---------- */
+.demo-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem 1rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: .7rem 1.1rem;
+  border-radius: 14px;
+  background: #fff6e2;
+  border: 1px solid #ecd39c;
+  color: #6b4d12;
+  font-size: .88rem;
+  box-shadow: var(--shadow);
+}
+.demo-bar__actions { display: inline-flex; gap: .9rem; align-items: center; }
+.demo-bar a, .demo-bar button {
+  font: 600 .88rem/1 var(--font-body);
+  color: var(--saddle-dark);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body.has-demo-bar .wa-float { bottom: 5.5rem; }
 
 /* ---------- Botón flotante ---------- */
 .wa-float {
@@ -714,6 +890,7 @@ input:focus, select:focus, textarea:focus {
   .places { grid-template-columns: repeat(2, 1fr); }
   .booking__grid { grid-template-columns: 1fr; }
   .preview { position: static; max-width: 420px; margin-inline: auto; width: 100%; }
+  .summary { position: static; }
   .phone__chat { min-height: 0; }
 }
 
