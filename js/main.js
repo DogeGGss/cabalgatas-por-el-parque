@@ -1,6 +1,6 @@
 // Cabalgatas por el parque · interacciones de la landing
 (() => {
-  // Número de WhatsApp de Federico en formato internacional (sin +, espacios ni guiones)
+  // Número de WhatsApp para reservas, en formato internacional (sin +, espacios ni guiones)
   const WHATSAPP = "5491168628703";
 
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
@@ -94,12 +94,13 @@
     if (counts.ninos > 0) personas += ` + ${plural(counts.ninos, "niño", "niños")}`;
 
     const lines = [
-      `¡Hola Federico! 👋 Quiero reservar en Cabalgatas por el parque 🐴`,
+      `¡Hola! 👋 Quiero reservar en Cabalgatas por el parque 🐴`,
       ``,
       `*Nombre:* ${nombre || "…"}`,
       `*Fecha:* ${formatDate(data.get("fecha")) || "…"}`,
       `*Personas:* ${personas}`,
-      `*Propuesta:* ${data.get("propuesta")}`,
+      `*Itinerario:* ${data.get("itinerario")}`,
+      `*Menú del almuerzo:* ${data.get("menu")}`,
       `*Experiencia a caballo:* ${data.get("nivel")}`,
     ];
     if (dieta.length) lines.push(`*Alimentación:* hay ${dieta.join(" y ")}`);
@@ -132,6 +133,12 @@
     render();
   });
   form.addEventListener("change", render);
+
+  // Los botones "Reservar este plan" dejan elegido ese itinerario en el formulario
+  $$("[data-plan]").forEach((btn) => btn.addEventListener("click", () => {
+    const radio = $$('input[name="itinerario"]', form).find((r) => r.value === btn.dataset.plan);
+    if (radio) { radio.checked = true; render(); }
+  }));
 
   form.addEventListener("submit", (ev) => {
     ev.preventDefault();

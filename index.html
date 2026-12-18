@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Cabalgatas por el parque · Día de campo a 40 min de CABA</title>
-  <meta name="description" content="Cabalgatas guiadas y día de campo en Zona Sur, a 40 minutos del Obelisco. Desayuno de campo, parrilla libre, cabalgata al atardecer y merienda. Reservá por WhatsApp." />
+  <meta name="description" content="Cabalgatas guiadas de 2 horas en el Parque Pereyra Iraola, Zona Sur, a 40 minutos del Obelisco. Tres itinerarios con desayuno, almuerzo de asado o empanadas y merienda. Reservá por WhatsApp." />
   <meta name="theme-color" content="#2f3b2a" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐴</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,6 +32,18 @@
         <path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
         <path d="M8.6 7.4c.3-.6.6-.6 1-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.3 0 .5-.1.7l-.6.7c-.1.2-.1.4 0 .6.6 1.1 1.5 2 2.6 2.6.2.1.4.1.6 0l.7-.6c.2-.2.4-.2.7-.1l1.9.8c.3.1.4.3.4.5v.6c0 .4 0 .7-.6 1-.6.4-1.7.6-3.2 0-1.9-.8-3.6-2.5-4.4-4.4-.6-1.5-.4-2.6-.1-3.1z" fill="currentColor"/>
       </symbol>
+      <symbol id="i-breakfast" viewBox="0 0 24 24">
+        <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3c-.8 1 .8 2 0 3M12 3c-.8 1 .8 2 0 3"/>
+      </symbol>
+      <symbol id="i-lunch" viewBox="0 0 24 24">
+        <path d="M3 10h18M5 10l1 3h12l1-3M7 13v6M17 13v6M8 7c-.6-1 .6-2 0-3M12 7c-.6-1 .6-2 0-3M16 7c-.6-1 .6-2 0-3"/>
+      </symbol>
+      <symbol id="i-tea" viewBox="0 0 24 24">
+        <path d="M5 12h12v2a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6v-2zM17 13h1a2 2 0 0 1 0 4h-1.3M8 9l1-4M12 9V4M16 9l-1-4"/>
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>
+      </symbol>
       <symbol id="i-ig" viewBox="0 0 24 24">
         <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/>
         <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
@@ -53,8 +65,7 @@
         <span class="brand__name">Cabalgatas<em>por el parque</em></span>
       </a>
       <nav class="nav__links" id="navLinks" aria-label="Secciones">
-        <a href="#el-dia">El día</a>
-        <a href="#comidas">La mesa</a>
+        <a href="#itinerarios">Itinerarios</a>
         <a href="#el-lugar">El lugar</a>
         <a href="#preguntas">Preguntas</a>
         <a href="#reservar" class="btn btn--sm btn--saddle">Reservar</a>
@@ -103,34 +114,34 @@
       </svg>
 
       <div class="container hero__content">
-        <p class="eyebrow reveal">Día de campo · Zona Sur · a 40 min de CABA</p>
-        <h1 class="hero__title reveal">Un día de campo a caballo,<br />a <em>40 minutos</em> del Obelisco.</h1>
-        <p class="hero__lead reveal">Cabalgatas guiadas entre senderos, arroyos, bosques y lagos. Desayuno de campo, parrilla libre y merienda al atardecer. Vos traé las ganas, del resto nos ocupamos nosotros.</p>
+        <p class="eyebrow reveal">Parque Pereyra Iraola · Zona Sur · a 40 min de CABA</p>
+        <h1 class="hero__title reveal">Cabalgatas <em>por el parque</em></h1>
+        <p class="hero__lead reveal">Cabalgatas guiadas de 2 horas entre senderos, arroyos, bosques y lagos del Parque Pereyra Iraola. Tres itinerarios con las comidas de campo incluidas. Vos traé las ganas, del resto nos ocupamos nosotros.</p>
         <div class="hero__actions reveal">
           <a href="#reservar" class="btn btn--saddle">Reservá tu día</a>
-          <a href="#el-dia" class="btn btn--ghost">Ver el itinerario</a>
+          <a href="#itinerarios" class="btn btn--ghost">Ver los itinerarios</a>
         </div>
-        <p class="hero__proof reveal">
+        <a class="hero__proof reveal" href="https://www.instagram.com/cabalgatasporelparque/" target="_blank" rel="noopener">
           <svg><use href="#i-ig"/></svg>
           <span><strong>+43 mil</strong> personas siguen la experiencia en Instagram</span>
-        </p>
+        </a>
       </div>
     </section>
 
     <!-- ============ HIGHLIGHTS ============ -->
     <section class="highlights" aria-label="Lo esencial">
       <div class="container highlights__grid">
-        <div class="highlight reveal">
-          <span class="highlight__icon"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
-          <div><strong>A 40 min de CABA</strong><span>Zona Sur, fácil de llegar</span></div>
-        </div>
+        <a class="highlight highlight--link reveal" href="https://www.google.com/maps/search/?api=1&amp;query=Parque%20Pereyra%20Iraola%2C%20Buenos%20Aires" target="_blank" rel="noopener">
+          <span class="highlight__icon"><svg viewBox="0 0 24 24"><use href="#i-pin"/></svg></span>
+          <div><strong>Parque Pereyra Iraola</strong><span>Ver en Google Maps ↗</span></div>
+        </a>
         <div class="highlight reveal">
           <span class="highlight__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span>
-          <div><strong>Cabalgatas guiadas</strong><span>Mañana y al atardecer</span></div>
+          <div><strong>Cabalgatas guiadas</strong><span>De 2 horas cada una</span></div>
         </div>
         <div class="highlight reveal">
           <span class="highlight__icon"><svg viewBox="0 0 24 24"><path d="M4 11h16M5 11l1.5 8h11L19 11M8 11V8M12 11V6M16 11V8"/></svg></span>
-          <div><strong>Todas las comidas</strong><span>Desayuno, parrilla y merienda</span></div>
+          <div><strong>Comidas incluidas</strong><span>Asado o empanadas, con bebidas</span></div>
         </div>
         <div class="highlight reveal">
           <span class="highlight__icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6M15 19c0-2.4.8-4.3 2-5 2.2 0 4 2.2 4 5"/></svg></span>
@@ -139,92 +150,67 @@
       </div>
     </section>
 
-    <!-- ============ EL DÍA ============ -->
-    <section class="section section--paper" id="el-dia">
+    <!-- ============ ITINERARIOS ============ -->
+    <section class="section section--paper" id="itinerarios">
       <div class="container">
         <header class="section__head reveal">
-          <p class="eyebrow">El itinerario</p>
-          <h2>Así es un día con nosotros</h2>
-          <p>De la primera taza a la última luz del día: un plan completo para desconectar del ruido sin irte lejos.</p>
+          <p class="eyebrow">Itinerarios</p>
+          <h2>Elegí cómo vivir el día</h2>
+          <p>Tres propuestas para disfrutar el parque a caballo. Cada cabalgata dura 2 horas y siempre es guiada.</p>
         </header>
 
-        <ol class="timeline">
-          <li class="stop reveal">
-            <div class="stop__dot"><svg viewBox="0 0 24 24"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3c-.8 1 .8 2 0 3M12 3c-.8 1 .8 2 0 3"/></svg></div>
-            <div class="stop__card">
-              <span class="stop__when">Por la mañana</span>
-              <h3>Desayuno de campo</h3>
-              <p>Llegás, conocés el lugar y arrancás el día como corresponde: mate, café y algo rico recién hecho, al aire libre.</p>
-            </div>
-          </li>
-          <li class="stop reveal">
-            <div class="stop__dot"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></div>
-            <div class="stop__card">
-              <span class="stop__when">Media mañana</span>
-              <h3>Cabalgata guiada</h3>
-              <p>Salimos a recorrer senderos, cruzar arroyos y meternos en el bosque. Siempre acompañados y al ritmo del grupo.</p>
-            </div>
-          </li>
-          <li class="stop reveal">
-            <div class="stop__dot"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10l1 3h12l1-3M7 13v6M17 13v6M8 7c-.6-1 .6-2 0-3M12 7c-.6-1 .6-2 0-3M16 7c-.6-1 .6-2 0-3"/></svg></div>
-            <div class="stop__card">
-              <span class="stop__when">Mediodía</span>
-              <h3>Almuerzo criollo</h3>
-              <p>Parrilla libre, empanadas y sobremesa larga a la sombra. El momento de recargar energía y charlar.</p>
-            </div>
-          </li>
-          <li class="stop reveal">
-            <div class="stop__dot"><svg viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v3M4.9 9.9l2 1.5M19.1 9.9l-2 1.5M2 14h2M20 14h2"/></svg></div>
-            <div class="stop__card">
-              <span class="stop__when">Atardecer</span>
-              <h3>Cabalgata al atardecer</h3>
-              <p>La segunda salida, cuando baja el sol y el campo se pone dorado. La favorita de todos para las fotos.</p>
-            </div>
-          </li>
-          <li class="stop reveal">
-            <div class="stop__dot"><svg viewBox="0 0 24 24"><path d="M5 12h12v2a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6v-2zM17 13h1a2 2 0 0 1 0 4h-1.3M8 9l1-4M12 9V4M16 9l-1-4"/></svg></div>
-            <div class="stop__card">
-              <span class="stop__when">Para cerrar</span>
-              <h3>Merienda continental</h3>
-              <p>Un cierre dulce antes de volver a la ciudad, con el cansancio lindo de un día entero al aire libre.</p>
-            </div>
-          </li>
-        </ol>
+        <div class="plans">
+          <article class="plan reveal">
+            <span class="plan__tag">Por la mañana</span>
+            <h3>Mañana de campo</h3>
+            <p class="plan__meta">1 cabalgata de 2 h</p>
+            <ol class="plan__steps">
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-breakfast"/></svg></span><span><strong>Desayuno de campo</strong></span></li>
+              <li class="is-ride"><span class="plan__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span><span><strong>Cabalgata guiada</strong><small>2 horas</small></span></li>
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-lunch"/></svg></span><span><strong>Almuerzo</strong><small>Asado o empanadas, con bebidas</small></span></li>
+            </ol>
+            <a href="#reservar" class="btn btn--ghost btn--block" data-plan="Mañana de campo">Reservar este plan</a>
+          </article>
 
-        <div class="center reveal">
-          <a href="#reservar" class="btn btn--saddle">Quiero este plan</a>
+          <article class="plan reveal">
+            <span class="plan__tag">Por la tarde</span>
+            <h3>Tarde de campo</h3>
+            <p class="plan__meta">1 cabalgata de 2 h</p>
+            <ol class="plan__steps">
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-lunch"/></svg></span><span><strong>Almuerzo</strong><small>Asado o empanadas, con bebidas</small></span></li>
+              <li class="is-ride"><span class="plan__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span><span><strong>Cabalgata guiada</strong><small>2 horas</small></span></li>
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-tea"/></svg></span><span><strong>Merienda</strong></span></li>
+            </ol>
+            <a href="#reservar" class="btn btn--ghost btn--block" data-plan="Tarde de campo">Reservar este plan</a>
+          </article>
+
+          <article class="plan plan--feature reveal">
+            <span class="plan__tag">Todo el día</span>
+            <h3>Día completo</h3>
+            <p class="plan__meta">2 cabalgatas de 2 h cada una</p>
+            <ol class="plan__steps">
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-breakfast"/></svg></span><span><strong>Desayuno de campo</strong></span></li>
+              <li class="is-ride"><span class="plan__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span><span><strong>Cabalgata guiada</strong><small>2 horas</small></span></li>
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-lunch"/></svg></span><span><strong>Almuerzo</strong><small>Asado o empanadas, con bebidas</small></span></li>
+              <li class="is-ride"><span class="plan__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span><span><strong>Segunda cabalgata</strong><small>2 horas</small></span></li>
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-tea"/></svg></span><span><strong>Merienda</strong></span></li>
+            </ol>
+            <a href="#reservar" class="btn btn--sun btn--block" data-plan="Día completo">Reservar este plan</a>
+          </article>
         </div>
-      </div>
-    </section>
 
-    <!-- ============ LA MESA ============ -->
-    <section class="section section--forest" id="comidas">
-      <div class="container">
-        <header class="section__head section__head--light reveal">
-          <p class="eyebrow">La mesa de campo</p>
-          <h2>Sabores que también son parte del paseo</h2>
-          <p>Todas las comidas del día están incluidas. Si alguien del grupo es vegetariano o celíaco, avisanos al reservar.</p>
-        </header>
-
-        <div class="menu">
-          <article class="dish reveal">
-            <span class="dish__num">01</span>
-            <h3>Desayuno de campo</h3>
-            <p>Para arrancar con energía antes de subir al caballo.</p>
-            <ul class="chips"><li>Mate</li><li>Café</li><li>Pan casero</li><li>Dulces</li></ul>
-          </article>
-          <article class="dish dish--feature reveal">
-            <span class="dish__num">02</span>
-            <h3>Parrilla libre</h3>
-            <p>El corazón del día: fuego, brasas y una mesa larga para compartir.</p>
-            <ul class="chips"><li>Asado</li><li>Empanadas</li><li>Achuras</li><li>Ensaladas</li></ul>
-          </article>
-          <article class="dish reveal">
-            <span class="dish__num">03</span>
-            <h3>Merienda continental</h3>
-            <p>Lo dulce, para despedir la tarde después de la última cabalgata.</p>
-            <ul class="chips"><li>Infusiones</li><li>Tortas</li><li>Facturas</li></ul>
-          </article>
+        <div class="lunch reveal">
+          <div class="lunch__intro">
+            <span class="lunch__icon"><svg viewBox="0 0 24 24"><use href="#i-lunch"/></svg></span>
+            <div>
+              <strong>El almuerzo, a elección</strong>
+              <span>En los tres itinerarios elegís entre dos menús. Los dos incluyen bebidas.</span>
+            </div>
+          </div>
+          <ul class="lunch__options">
+            <li><strong>Menú de asado</strong><small>Bebidas incluidas</small></li>
+            <li><strong>Menú de empanadas</strong><small>Bebidas incluidas</small></li>
+          </ul>
         </div>
       </div>
     </section>
@@ -235,7 +221,7 @@
         <header class="section__head reveal">
           <p class="eyebrow">El lugar</p>
           <h2>Entre senderos, arroyos, bosques y lagos</h2>
-          <p>Naturaleza de verdad en Zona Sur, sin rutas eternas. Ideal para escaparte un sábado o festejar algo distinto.</p>
+          <p>Cabalgamos en el Parque Pereyra Iraola: naturaleza de verdad en Zona Sur, sin rutas eternas. Ideal para escaparte un sábado o festejar algo distinto.</p>
         </header>
 
         <div class="places">
@@ -282,6 +268,15 @@
         </div>
 
         <aside class="insta reveal">
+          <div class="insta__icon insta__icon--map"><svg viewBox="0 0 24 24"><use href="#i-pin"/></svg></div>
+          <div class="insta__text">
+            <strong>Estamos en el Parque Pereyra Iraola</strong>
+            <span>Zona Sur, a unos 40 minutos del Obelisco.</span>
+          </div>
+          <a class="btn btn--ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Parque%20Pereyra%20Iraola%2C%20Buenos%20Aires" target="_blank" rel="noopener">Ver en Google Maps</a>
+        </aside>
+
+        <aside class="insta reveal">
           <div class="insta__icon"><svg><use href="#i-ig"/></svg></div>
           <div class="insta__text">
             <strong>Mirá cómo se vive en @cabalgatasporelparque</strong>
@@ -298,7 +293,7 @@
         <header class="section__head reveal">
           <p class="eyebrow">Reservá en un minuto</p>
           <h2>Armá tu reserva y te la mandamos por WhatsApp</h2>
-          <p>Completás los datos, tocás el botón y se abre WhatsApp con el mensaje listo para Federico. Él te confirma disponibilidad y los detalles.</p>
+          <p>Completás los datos, tocás el botón y se abre WhatsApp con el mensaje listo para enviarnos. Te respondemos con la disponibilidad y todos los detalles.</p>
         </header>
 
         <div class="booking__grid">
@@ -306,7 +301,7 @@
             <div class="field">
               <label for="nombre">Nombre y apellido</label>
               <input id="nombre" name="nombre" type="text" autocomplete="name" placeholder="Ej: Lucía Fernández" required />
-              <small class="field__error">Contanos tu nombre así Federico sabe quién escribe.</small>
+              <small class="field__error">Contanos tu nombre así sabemos quién escribe.</small>
             </div>
 
             <div class="field-row">
@@ -335,31 +330,40 @@
             </div>
 
             <fieldset class="field">
-              <legend class="label">¿Qué te gustaría reservar?</legend>
+              <legend class="label">Elegí tu itinerario</legend>
               <div class="options">
                 <label class="option">
-                  <input type="radio" name="propuesta" value="Día de campo completo" checked />
-                  <span><strong>Día de campo completo</strong><small>Desayuno, 2 cabalgatas, almuerzo y merienda</small></span>
+                  <input type="radio" name="itinerario" value="Mañana de campo" />
+                  <span><strong>Mañana de campo</strong><small>Desayuno, cabalgata de 2 h y almuerzo</small></span>
                 </label>
                 <label class="option">
-                  <input type="radio" name="propuesta" value="Grupo privado / evento" />
-                  <span><strong>Grupo privado o evento</strong><small>Cumpleaños, despedidas, empresas</small></span>
+                  <input type="radio" name="itinerario" value="Tarde de campo" />
+                  <span><strong>Tarde de campo</strong><small>Almuerzo, cabalgata de 2 h y merienda</small></span>
                 </label>
                 <label class="option">
-                  <input type="radio" name="propuesta" value="Consulta por otra propuesta" />
-                  <span><strong>Otra consulta</strong><small>Contanos qué tenés en mente</small></span>
+                  <input type="radio" name="itinerario" value="Día completo" checked />
+                  <span><strong>Día completo</strong><small>Desayuno, cabalgata, almuerzo, segunda cabalgata y merienda</small></span>
                 </label>
               </div>
             </fieldset>
 
-            <div class="field">
-              <label for="nivel">Experiencia a caballo</label>
-              <select id="nivel" name="nivel">
-                <option>Nunca monté</option>
-                <option>Monté alguna vez</option>
-                <option>Tengo experiencia</option>
-                <option>Grupo mixto</option>
-              </select>
+            <div class="field-row field-row--even">
+              <div class="field">
+                <label for="menu">Menú del almuerzo</label>
+                <select id="menu" name="menu">
+                  <option>Asado</option>
+                  <option>Empanadas</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="nivel">Experiencia a caballo</label>
+                <select id="nivel" name="nivel">
+                  <option>Nunca monté</option>
+                  <option>Monté alguna vez</option>
+                  <option>Tengo experiencia</option>
+                  <option>Grupo mixto</option>
+                </select>
+              </div>
             </div>
 
             <fieldset class="field">
@@ -378,20 +382,20 @@
             <button type="submit" class="btn btn--wa btn--block">
               <svg><use href="#i-wa"/></svg> Enviar reserva por WhatsApp
             </button>
-            <p class="form__note">La reserva queda confirmada cuando Federico te responde por WhatsApp.</p>
+            <p class="form__note">Tu reserva queda confirmada cuando te respondemos por WhatsApp.</p>
           </form>
 
           <div class="preview reveal" aria-live="polite">
             <div class="phone">
               <div class="phone__bar">
                 <span class="phone__avatar"><svg><use href="#i-shoe"/></svg></span>
-                <div><strong>Federico</strong><small>Cabalgatas por el parque</small></div>
+                <div><strong>Cabalgatas por el parque</strong><small>Reservas y consultas</small></div>
               </div>
               <div class="phone__chat">
                 <div class="bubble" id="preview"></div>
               </div>
             </div>
-            <p class="preview__caption">Así le llega tu mensaje a Federico</p>
+            <p class="preview__caption">Así nos llega tu mensaje por WhatsApp</p>
           </div>
         </div>
       </div>
@@ -411,8 +415,12 @@
             <p>No. Las cabalgatas son guiadas y los caballos están acostumbrados a grupos. Contanos tu experiencia al reservar y armamos la salida en función del grupo.</p>
           </details>
           <details class="reveal">
+            <summary>¿Cuánto dura cada cabalgata?</summary>
+            <p>Cada cabalgata dura 2 horas. La mañana y la tarde de campo incluyen una; el día completo incluye dos.</p>
+          </details>
+          <details class="reveal">
             <summary>¿Pueden venir chicos?</summary>
-            <p>Sí, es un plan ideal para hacer en familia. Indicá cuántos niños vienen en la reserva y Federico te cuenta cómo se organizan según la edad.</p>
+            <p>Sí, es un plan ideal para hacer en familia. Indicá cuántos niños vienen en la reserva y te contamos cómo organizamos la salida según la edad.</p>
           </details>
           <details class="reveal">
             <summary>¿Qué ropa conviene llevar?</summary>
@@ -420,7 +428,7 @@
           </details>
           <details class="reveal">
             <summary>¿Dónde queda exactamente?</summary>
-            <p>En Zona Sur del Gran Buenos Aires, a unos 40 minutos del Obelisco. Te pasamos la ubicación exacta por WhatsApp al confirmar la reserva.</p>
+            <p>En el Parque Pereyra Iraola, en Zona Sur, a unos 40 minutos del Obelisco (<a href="https://www.google.com/maps/search/?api=1&amp;query=Parque%20Pereyra%20Iraola%2C%20Buenos%20Aires" target="_blank" rel="noopener">ver en Google Maps</a>). Al confirmar la reserva te pasamos el punto exacto de encuentro.</p>
           </details>
           <details class="reveal">
             <summary>¿Qué pasa si llueve?</summary>
@@ -428,33 +436,12 @@
           </details>
           <details class="reveal">
             <summary>¿Cómo pago y confirmo?</summary>
-            <p>Mandás tu reserva desde esta página y Federico te responde con la disponibilidad, el valor y la forma de pago.</p>
+            <p>Mandás tu reserva desde esta página y te respondemos con la disponibilidad, el valor y la forma de pago.</p>
           </details>
         </div>
       </div>
     </section>
 
-    <!-- ============ CTA FINAL ============ -->
-    <section class="cta">
-      <svg class="cta__scene" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <rect width="1440" height="360" fill="#3b2a1d"/>
-        <circle cx="1180" cy="250" r="90" fill="#d9823b" opacity=".9"/>
-        <path d="M0 260C240 220 480 240 720 250C960 260 1200 220 1440 235V360H0Z" fill="#2f3b2a"/>
-        <g fill="#1d2418">
-          <use href="#rider" x="980" y="190" width="90" height="68"/>
-          <use href="#rider" x="1080" y="196" width="80" height="61"/>
-          <use href="#horse" x="1170" y="204" width="70" height="53"/>
-        </g>
-        <path d="M0 320C300 300 700 310 1000 315C1200 318 1350 305 1440 308V360H0Z" fill="#1d2418"/>
-      </svg>
-      <div class="container cta__content reveal">
-        <h2>Cambiá el asfalto por el campo, aunque sea un día.</h2>
-        <div class="hero__actions">
-          <a href="#reservar" class="btn btn--sun">Reservar ahora</a>
-          <a href="https://wa.me/5491168628703" target="_blank" rel="noopener" class="btn btn--outline-light"><svg><use href="#i-wa"/></svg> Escribile a Federico</a>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- ============ FOOTER ============ -->
@@ -465,22 +452,22 @@
           <span class="brand__mark"><svg><use href="#i-shoe"/></svg></span>
           <span class="brand__name">Cabalgatas<em>por el parque</em></span>
         </a>
-        <p>Cabalgatas y día de campo en Zona Sur, a 40 minutos de CABA.<br />Day trip with horses near Buenos Aires.</p>
+        <p>Cabalgatas guiadas en el Parque Pereyra Iraola, Zona Sur, a 40 minutos de CABA.<br />Day trip with horses near Buenos Aires.</p>
       </div>
       <div>
         <h4>Contacto</h4>
         <ul>
-          <li><a href="https://wa.me/5491168628703" target="_blank" rel="noopener">Federico · 11 6862-8703</a></li>
+          <li><a href="https://wa.me/5491168628703" target="_blank" rel="noopener">WhatsApp · 11 6862-8703</a></li>
           <li><a href="https://www.instagram.com/cabalgatasporelparque/" target="_blank" rel="noopener">@cabalgatasporelparque</a></li>
-          <li>Zona Sur, Buenos Aires</li>
+          <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Parque%20Pereyra%20Iraola%2C%20Buenos%20Aires" target="_blank" rel="noopener">Parque Pereyra Iraola, Zona Sur</a></li>
         </ul>
       </div>
       <div>
         <h4>Explorá</h4>
         <ul>
-          <li><a href="#el-dia">El itinerario</a></li>
-          <li><a href="#comidas">La mesa de campo</a></li>
+          <li><a href="#itinerarios">Itinerarios</a></li>
           <li><a href="#el-lugar">El lugar</a></li>
+          <li><a href="#preguntas">Preguntas frecuentes</a></li>
           <li><a href="#reservar">Reservas</a></li>
         </ul>
       </div>
