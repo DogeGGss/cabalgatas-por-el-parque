@@ -517,11 +517,30 @@
     }
   }
 
+  // Orden de la tabla: se cambia tocando el encabezado de la columna
+  const regOrden = { col: "fue", dir: -1 };
+  const REG_ORDEN = {
+    nombre: (f) => sinAcentos(f.nombre),
+    fue: (f) => f.fue,
+    ultima: (f) => f.ultima,
+    proxima: (f) => f.proxima
+  };
+  function ordenarFichas(lista) {
+    const valor = REG_ORDEN[regOrden.col];
+    return [...lista].sort((a, b) => {
+      const va = valor(a), vb = valor(b);
+      // Las fechas vacías van siempre al final
+      if ((va === "") !== (vb === "")) return va === "" ? 1 : -1;
+      const cmp = va < vb ? -1 : va > vb ? 1 : 0;
+      return cmp * regOrden.dir || sinAcentos(a.nombre).localeCompare(sinAcentos(b.nombre));
+    });
+  }
+
   function renderRegistro() {
     const todas = [...state.fichas.values()];
     const q = sinAcentos($("#regBuscar").value.trim());
     const qDni = Core.normalizarDni(q);
-    const lista = q ? todas.filter((f) => sinAcentos(f.nombre).includes(q) || (qDni.length >= 3 && f.dni.includes(qDni))) : todas;
+    const lista = ordenarFichas(q ? todas.filter((f) => sinAcentos(f.nombre).includes(q) || (qDni.length >= 3 && f.dni.includes(qDni))) : todas);
     const vuelven = todas.filter((f) => f.fue > 1).length;
     $("#regCount").textContent = q
       ? `${lista.length} de ${todas.length} personas`
@@ -532,39 +551,66 @@
       return;
     }
 
-    $("#regList").innerHTML = lista.map((f) => {
+    const th = (col, txt) => {
+      if (!col) return `<th scope="col">${txt}</th>`;
+      const activa = regOrden.col === col;
+      const flecha = activa ? (regOrden.dir > 0 ? "▲" : "▼") : "↕";
+      return `<th scope="col" aria-sort="${activa ? (regOrden.dir > 0 ? "ascending" : "descending") : "none"}">
+        <button type="button" class="reg-sort${activa ? " is-active" : ""}" data-orden="${col}">${txt}<span aria-hidden="true">${flecha}</span></button></th>`;
+    };
+
+    const filas = lista.map((f) => {
       const abierta = state.regAbierta === f.dni || lista.length === 1;
-      const meta = [];
-      if (f.ultima) meta.push(`Última vez: ${Core.formatearFechaCorta(f.ultima)}`);
-      if (f.proxima) meta.push(`Próxima: ${Core.formatearFechaCorta(f.proxima)}`);
-      const info = [`Experiencia: ${f.nivel || "—"}`];
       const dieta = Core.describirDieta(f);
-      if (dieta) info.push(`Alimentación: ${dieta.toLowerCase()}`);
+      const salidas = f.visitas.length;
       const visitas = [...f.visitas].reverse().map((v) => `
         <li class="${v.pasada ? "" : "is-next"}">
-          <span class="reg__date">${esc(Core.formatearFecha(v.fecha))}${v.pasada ? "" : ` <span class="badge badge--aceptada">Próxima</span>`}</span>
-          <span>${esc(v.plan)} · ${v.companeros.length ? `${v.pasada ? "Fue" : "Va"} con ${esc(listaNombres(v.companeros))}` : `${v.pasada ? "Fue" : "Va"} sin acompañantes`}</span>
+          <span class="reg__date">${esc(Core.formatearFechaCorta(v.fecha))}${v.pasada ? "" : ` <span class="badge badge--aceptada">Próxima</span>`}</span>
+          <span class="reg__plan">${esc(v.plan)}</span>
+          <span>${v.companeros.length ? `${v.pasada ? "Fue" : "Va"} con ${esc(listaNombres(v.companeros))}` : `${v.pasada ? "Fue" : "Va"} sin acompañantes`}</span>
         </li>`).join("");
       return `
-        <article class="reg${abierta ? " is-open" : ""}" data-dni="${esc(f.dni)}">
-          <button type="button" class="reg__head" aria-expanded="${abierta}">
-            <span class="reg__name"><strong>${esc(f.nombre)}</strong><small>DNI ${esc(fmtDni(f.dni))}${f.nino ? " · Niño" : ""}</small></span>
-            <span class="reg__meta">${esc(meta.join(" · "))}</span>
-            <span class="reg__stat ${f.fue > 1 ? "is-back" : f.fue === 0 ? "is-new" : ""}"><b>${f.fue}</b> ${f.fue === 1 ? "vez" : "veces"}</span>
-          </button>
-          <div class="reg__body" ${abierta ? "" : "hidden"}>
-            <p class="reg__info">${esc(info.join(" · "))}</p>
-            <ol class="reg__visits">${visitas}</ol>
-          </div>
-        </article>`;
+        <tr class="reg-row${abierta ? " is-open" : ""}" data-dni="${esc(f.dni)}">
+          <td data-label="Nombre"><strong>${esc(f.nombre)}</strong>${f.nino ? ` <small class="tag tag--nino">Niño</small>` : ""}</td>
+          <td data-label="DNI" class="reg-num">${esc(fmtDni(f.dni))}</td>
+          <td data-label="Veces que vino"><span class="reg-veces${f.fue > 1 ? " is-back" : f.fue === 0 ? " is-zero" : ""}">${f.fue}</span></td>
+          <td data-label="Última vez" class="reg-num">${f.ultima ? esc(Core.formatearFechaCorta(f.ultima)) : "—"}</td>
+          <td data-label="Próxima" class="reg-num">${f.proxima ? `<span class="reg-proxima">${esc(Core.formatearFechaCorta(f.proxima))}</span>` : "—"}</td>
+          <td data-label="Experiencia"${f.nivel === Core.NIVELES[0] ? ` class="nivel--nuevo"` : ""}>${esc(f.nivel) || "—"}</td>
+          <td data-label="Alimentación">${esc(dieta) || "—"}</td>
+          <td class="reg-row__toggle"><button type="button" class="link-btn" aria-expanded="${abierta}">${abierta ? "Ocultar" : `Ver ${salidas === 1 ? "salida" : `${salidas} salidas`}`}</button></td>
+        </tr>
+        ${abierta ? `<tr class="reg-detail"><td colspan="8">
+          <span class="reg-detail__title">Salidas de ${esc(f.nombre)}</span>
+          <ol class="reg__visits">${visitas}</ol>
+        </td></tr>` : ""}`;
     }).join("");
+
+    $("#regList").innerHTML = `
+      <div class="reg-wrap">
+        <table class="reg-table">
+          <thead><tr>
+            ${th("nombre", "Nombre")}${th("", "DNI")}${th("fue", "Veces")}${th("ultima", "Última vez")}${th("proxima", "Próxima")}${th("", "Experiencia")}${th("", "Alimentación")}<th scope="col"><span class="sr-only">Salidas</span></th>
+          </tr></thead>
+          <tbody>${filas}</tbody>
+        </table>
+      </div>`;
   }
 
   $("#regBuscar").addEventListener("input", renderRegistro);
   $("#regList").addEventListener("click", (ev) => {
-    const head = ev.target.closest(".reg__head");
-    if (!head) return;
-    const dni = head.closest(".reg").dataset.dni;
+    const orden = ev.target.closest("[data-orden]");
+    if (orden) {
+      const col = orden.dataset.orden;
+      // Primer toque: nombre de la A a la Z, próxima salida de la más cercana; veces y última vez, de mayor a menor
+      regOrden.dir = regOrden.col === col ? -regOrden.dir : col === "nombre" || col === "proxima" ? 1 : -1;
+      regOrden.col = col;
+      renderRegistro();
+      return;
+    }
+    const row = ev.target.closest(".reg-row");
+    if (!row) return;
+    const dni = row.dataset.dni;
     state.regAbierta = state.regAbierta === dni ? null : dni;
     renderRegistro();
   });
