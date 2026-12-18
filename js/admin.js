@@ -17,13 +17,15 @@
     occMonth: (() => { const d = new Date(); d.setDate(1); return d; })(),
     occDias: {},
     occSelected: null,
+    fichas: new Map(),        // registro de personas por DNI (sale de las reservas aceptadas)
+    regAbierta: null,         // DNI desplegado en la pestaña Personas
     // Solicitud recién hecha desde la página (admin.html?solicitud=ID): se muestra marcada
     highlight: new URLSearchParams(window.location.search).get("solicitud"),
     highlightPending: true
   };
 
   /* ---------- Vistas y avisos ---------- */
-  const views = { setup: $("#viewSetup"), login: $("#viewLogin"), panel: $("#viewPanel") };
+  const views = { login: $("#viewLogin"), panel: $("#viewPanel") };
   function show(name) {
     Object.entries(views).forEach(([k, el]) => { el.hidden = k !== name; });
     $("#logout").hidden = name !== "panel" || Api.isDemo();
@@ -53,9 +55,12 @@
 
   /* ---------- Inicio ---------- */
   function init() {
-    if (Api.isDemo()) Api.mountDemoBar({ enPanel: true });
-    if (!Api.isEnabled()) { show("setup"); return; }
-    if (Api.isDemo()) { state.token = "demo"; openPanel(); return; }
+    if (Api.isDemo()) {
+      Api.mountDemoBar({ enPanel: true });
+      state.token = "demo";
+      openPanel();
+      return;
+    }
     state.token = sessionStorage.getItem(TOKEN_KEY);
     if (state.token) { openPanel(); return; }
     show("login");
@@ -66,11 +71,6 @@
     show("panel");
     loadReservas();
   }
-
-  $("#enterDemo").addEventListener("click", () => {
-    if (Api.enterDemo()) window.location.reload();
-    else toast("Este navegador no permite guardar datos, así que no se puede usar el modo demo.", "error");
-  });
 
   $("#loginForm").addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -103,18 +103,19 @@
   });
 
   /* ---------- Pestañas ---------- */
-  $$(".tab").forEach((tab) => tab.addEventListener("click", () => {
-    const name = tab.dataset.tab;
+  function openTab(name) {
     $$(".tab").forEach((t) => {
-      const active = t === tab;
+      const active = t.dataset.tab === name;
       t.classList.toggle("is-active", active);
       t.setAttribute("aria-selected", String(active));
     });
     $$(".tab-panel").forEach((p) => { p.hidden = p.id !== `tab-${name}`; });
     if (name === "solicitudes") loadReservas();
     if (name === "calendario") loadOcupacion();
+    if (name === "personas") loadRegistro();
     if (name === "config") loadConfig();
-  }));
+  }
+  $$(".tab").forEach((tab) => tab.addEventListener("click", () => openTab(tab.dataset.tab)));
 
   /* ---------- Solicitudes ---------- */
   const ESTADO_TXT = { pendiente: "Pendiente", aceptada: "Aceptada", rechazada: "Rechazada" };
@@ -125,12 +126,18 @@
     todas: "Todavía no llegó ninguna solicitud."
   };
 
+  // Guarda las reservas y rearma el registro de personas a partir de ellas
+  function setReservas(lista) {
+    state.reservas = (lista || []).map((r) => ({ ...r, personas: Array.isArray(r.personas) ? r.personas : [] }));
+    state.fichas = new Map(Core.registro(state.reservas, hoy()).map((f) => [f.dni, f]));
+  }
+
   async function loadReservas() {
     const list = $("#reqList");
     if (!state.reservas.length) list.innerHTML = `<p class="empty">Cargando solicitudes…</p>`;
     try {
       const res = await Api.listar(state.token);
-      state.reservas = res.reservas || [];
+      setReservas(res.reservas);
       const nueva = state.highlightPending && state.reservas.find((r) => r.id === state.highlight);
       if (nueva) {
         state.filtro = nueva.estado;
@@ -184,18 +191,63 @@
     list.innerHTML = lista.map(cardHtml).join("");
   }
 
+  // DNI con puntos si es un número (30111222 → 30.111.222)
+  const fmtDni = (dni) => (/^\d{7,8}$/.test(dni) ? dni.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : dni);
+  const vecesTxt = (n) => (n === 1 ? "1 vez" : `${n} veces`);
+
+  // Lo que se sabe de una persona sin contar esta misma reserva
+  const antecedentesDe = (p, r) => Core.antecedentes(state.fichas.get(Core.normalizarDni(p.dni)), r.id);
+
+  function visitasHtml(a) {
+    const partes = [];
+    if (a.fue === 0) partes.push(`<span class="visits visits--new">Primera vez</span>`);
+    else partes.push(`<span class="visits visits--back">Vino ${vecesTxt(a.fue)}</span><small>Última: ${esc(Core.formatearFechaCorta(a.ultima))}</small>`);
+    if (a.proximas > 0) partes.push(`<small>Otra reserva el ${esc(Core.formatearFechaCorta(a.proxima))}</small>`);
+    return partes.join("");
+  }
+
+  function personasHtml(r) {
+    if (!r.personas.length) return "";
+    const filas = r.personas.map((p, i) => {
+      const a = antecedentesDe(p, r);
+      return `<tr>
+        <td data-label="Nombre"><button type="button" class="link-btn" data-ver-dni="${esc(p.dni)}" title="Ver en el registro de personas">${esc(p.nombre)}</button>${i === 0 ? ` <small class="tag">Contacto</small>` : ""}${p.nino ? ` <small class="tag tag--nino">Niño</small>` : ""}</td>
+        <td data-label="DNI">${esc(fmtDni(p.dni))}</td>
+        <td data-label="Menú">${esc(p.menu)}</td>
+        <td data-label="Experiencia">${esc(p.nivel)}</td>
+        <td data-label="Alimentación">${esc(Core.describirDieta(p)) || "—"}</td>
+        <td data-label="Visitas" class="people-table__visits">${visitasHtml(a)}</td>
+      </tr>`;
+    }).join("");
+    return `
+      <div class="req-people">
+        <h4>Personas <span>Nombre y DNI para el seguro</span></h4>
+        <table class="people-table">
+          <thead><tr><th>Nombre</th><th>DNI</th><th>Menú</th><th>Experiencia</th><th>Alimentación</th><th>Visitas</th></tr></thead>
+          <tbody>${filas}</tbody>
+        </table>
+      </div>`;
+  }
+
+  // "2 de 3 ya vinieron"
+  function vuelvenHtml(r) {
+    if (!r.personas.length) return "";
+    const vinieron = r.personas.filter((p) => antecedentesDe(p, r).fue > 0).length;
+    if (!vinieron) return `<span class="badge badge--primera">Todos vienen por primera vez</span>`;
+    return `<span class="badge badge--vuelven">${vinieron} de ${r.personas.length} ya vinieron</span>`;
+  }
+
   function cardHtml(r) {
     const pasada = r.fecha < hoy();
     const filas = [
-      ["Nombre", esc(r.nombre)],
+      ["Contacto", esc(r.nombre)],
       ["Email", `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`],
       ["Teléfono", telLink(r.telefono)],
       ["Personas", `${esc(Core.describirPersonas(Number(r.adultos), Number(r.ninos)))} · ${esc(r.caballos)} caballos`],
-      ["Seña", Number(r.sena) > 0 ? Core.formatearPesos(r.sena) : "A definir"],
-      ["Almuerzo", `Menú de ${esc(String(r.menu).toLowerCase())}`],
-      ["Experiencia", esc(r.nivel)]
+      ["Almuerzo", esc(Core.describirMenus(r.personas)) || "—"],
+      ["Total", Number(r.total) > 0 ? Core.formatearPesos(r.total) : "A definir"],
+      ["Seña", Number(r.sena) > 0 ? Core.formatearPesos(r.sena) : "A definir"]
     ];
-    if (r.dieta) filas.push(["Alimentación", `Hay ${esc(r.dieta)}`]);
     if (r.comentarios) filas.push(["Comentarios", esc(r.comentarios)]);
     filas.push(["Recibida", esc(fechaHora(r.creada))]);
     if (r.estado !== "pendiente" && r.resuelta) filas.push([r.estado === "aceptada" ? "Aceptada" : "Rechazada", esc(fechaHora(r.resuelta))]);
@@ -235,16 +287,20 @@
           </div>
           <div class="req__badges">
             ${marcada ? `<span class="badge badge--nueva">Tu solicitud</span>` : desdeLaPagina ? `<span class="badge badge--nueva">Hecha desde la página</span>` : ""}
+            ${vuelvenHtml(r)}
             <span class="badge badge--${esc(r.estado)}">${ESTADO_TXT[r.estado] || esc(r.estado)}</span>
           </div>
         </header>
         <dl class="req__grid">${filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        ${personasHtml(r)}
         ${avisos}${acciones}
       </article>`;
   }
 
   $("#reqList").addEventListener("click", async (ev) => {
     const t = ev.target;
+    const verDni = t.closest("[data-ver-dni]");
+    if (verDni) { verEnRegistro(verDni.dataset.verDni); return; }
     const accept = t.closest("[data-accept]");
     const open = t.closest("[data-reject-open]");
     const cancel = t.closest("[data-reject-cancel]");
@@ -304,7 +360,7 @@
     try {
       const [occ] = await Promise.all([
         Api.ocupacion(state.token, Core.iso(new Date(y, m, 1)), Core.iso(new Date(y, m + 1, 0))),
-        state.reservas.length ? null : Api.listar(state.token).then((r) => { state.reservas = r.reservas || []; })
+        state.reservas.length ? null : Api.listar(state.token).then((r) => setReservas(r.reservas))
       ]);
       state.occDias = occ.dias || {};
       renderOcc();
@@ -379,7 +435,83 @@
     renderOccDay(state.occSelected);
   });
 
-  /* ---------- Configuración: caballos, excepciones y señas ---------- */
+  /* ---------- Registro de personas ---------- */
+  const sinAcentos = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const listaNombres = (nombres) => (nombres.length <= 1 ? nombres.join("") : `${nombres.slice(0, -1).join(", ")} y ${nombres[nombres.length - 1]}`);
+
+  async function loadRegistro() {
+    if (!state.reservas.length) $("#regList").innerHTML = `<p class="empty">Cargando…</p>`;
+    try {
+      const res = await Api.listar(state.token);
+      setReservas(res.reservas);
+      renderReservas();
+      renderRegistro();
+    } catch (e) {
+      if (!authError(e)) $("#regList").innerHTML = `<p class="empty empty--error">${esc(e.message)}</p>`;
+    }
+  }
+
+  function renderRegistro() {
+    const todas = [...state.fichas.values()];
+    const q = sinAcentos($("#regBuscar").value.trim());
+    const qDni = Core.normalizarDni(q);
+    const lista = q ? todas.filter((f) => sinAcentos(f.nombre).includes(q) || (qDni.length >= 3 && f.dni.includes(qDni))) : todas;
+    const vuelven = todas.filter((f) => f.fue > 1).length;
+    $("#regCount").textContent = q
+      ? `${lista.length} de ${todas.length} personas`
+      : `${todas.length} personas · ${vuelven} vinieron más de una vez`;
+
+    if (!lista.length) {
+      $("#regList").innerHTML = `<p class="empty">${q ? (qDni.length >= 6 ? "No hay nadie con ese DNI en reservas aceptadas: si está en una solicitud, es su primera vez." : "No encontramos a nadie con esa búsqueda.") : "Todavía no hay reservas aceptadas."}</p>`;
+      return;
+    }
+
+    $("#regList").innerHTML = lista.map((f) => {
+      const abierta = state.regAbierta === f.dni || lista.length === 1;
+      const meta = [];
+      if (f.ultima) meta.push(`Última vez: ${Core.formatearFechaCorta(f.ultima)}`);
+      if (f.proxima) meta.push(`Próxima: ${Core.formatearFechaCorta(f.proxima)}`);
+      const info = [`Experiencia: ${f.nivel || "—"}`];
+      const dieta = Core.describirDieta(f);
+      if (dieta) info.push(`Alimentación: ${dieta.toLowerCase()}`);
+      const visitas = [...f.visitas].reverse().map((v) => `
+        <li class="${v.pasada ? "" : "is-next"}">
+          <span class="reg__date">${esc(Core.formatearFecha(v.fecha))}${v.pasada ? "" : ` <span class="badge badge--aceptada">Próxima</span>`}</span>
+          <span>${esc(v.plan)} · ${v.companeros.length ? `${v.pasada ? "Fue" : "Va"} con ${esc(listaNombres(v.companeros))}` : `${v.pasada ? "Fue" : "Va"} sin acompañantes`}</span>
+        </li>`).join("");
+      return `
+        <article class="reg${abierta ? " is-open" : ""}" data-dni="${esc(f.dni)}">
+          <button type="button" class="reg__head" aria-expanded="${abierta}">
+            <span class="reg__name"><strong>${esc(f.nombre)}</strong><small>DNI ${esc(fmtDni(f.dni))}${f.nino ? " · Niño" : ""}</small></span>
+            <span class="reg__meta">${esc(meta.join(" · "))}</span>
+            <span class="reg__stat ${f.fue > 1 ? "is-back" : f.fue === 0 ? "is-new" : ""}"><b>${f.fue}</b> ${f.fue === 1 ? "vez" : "veces"}</span>
+          </button>
+          <div class="reg__body" ${abierta ? "" : "hidden"}>
+            <p class="reg__info">${esc(info.join(" · "))}</p>
+            <ol class="reg__visits">${visitas}</ol>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  $("#regBuscar").addEventListener("input", renderRegistro);
+  $("#regList").addEventListener("click", (ev) => {
+    const head = ev.target.closest(".reg__head");
+    if (!head) return;
+    const dni = head.closest(".reg").dataset.dni;
+    state.regAbierta = state.regAbierta === dni ? null : dni;
+    renderRegistro();
+  });
+
+  // Desde una solicitud: abre el registro buscando a esa persona
+  function verEnRegistro(dni) {
+    $("#regBuscar").value = Core.normalizarDni(dni);
+    state.regAbierta = Core.normalizarDni(dni);
+    openTab("personas");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- Configuración: caballos, excepciones y precios ---------- */
   async function loadConfig() {
     $("#configStatus").textContent = "Cargando…";
     try {
@@ -403,9 +535,11 @@
         <td>${numInput(`data-dia="${i}" data-turno="m"`, c.caballos[i].m, `${dia}, mañana`)}</td>
         <td>${numInput(`data-dia="${i}" data-turno="t"`, c.caballos[i].t, `${dia}, tarde`)}</td></tr>`;
     }).join("");
-    $("#cfgSenas").innerHTML = Object.keys(Core.PLANES).map((p) => `<tr><th scope="row">${esc(p)}</th>
-      <td>${numInput(`data-plan="${esc(p)}" data-tipo="adulto"`, c.senas[p].adulto, `${p}, por adulto`)}</td>
-      <td>${numInput(`data-plan="${esc(p)}" data-tipo="nino"`, c.senas[p].nino, `${p}, por niño`)}</td></tr>`).join("");
+    $("#cfgPrecios").innerHTML = Object.keys(Core.PLANES).map((p) => `<tr><th scope="row">${esc(p)}</th>
+      ${Core.MENUS.map((m) => ["adulto", "nino"].map((tipo) =>
+        `<td>${numInput(`data-plan="${esc(p)}" data-menu="${m}" data-tipo="${tipo}" step="500"`, c.precios[p][m][tipo], `${p}, menú de ${m.toLowerCase()}, ${tipo === "nino" ? "niño" : "adulto"}`)}</td>`).join("")).join("")}
+      </tr>`).join("");
+    $("#cfgSenaPct").value = c.senaPorcentaje;
     $("#cfgNinos").checked = c.ninosOcupanCaballo;
     $("#cfgEmail").value = c.emailAvisos;
     $("#cfgPago").value = c.instruccionesPago;
@@ -446,7 +580,8 @@
   function readConfigForm() {
     const c = JSON.parse(JSON.stringify(state.config));
     $$("#cfgCaballos input").forEach((inp) => { c.caballos[Number(inp.dataset.dia)][inp.dataset.turno] = Number(inp.value) || 0; });
-    $$("#cfgSenas input").forEach((inp) => { c.senas[inp.dataset.plan][inp.dataset.tipo] = Number(inp.value) || 0; });
+    $$("#cfgPrecios input").forEach((inp) => { c.precios[inp.dataset.plan][inp.dataset.menu][inp.dataset.tipo] = Number(inp.value) || 0; });
+    c.senaPorcentaje = Math.min(100, Math.max(0, Number($("#cfgSenaPct").value) || 0));
     c.ninosOcupanCaballo = $("#cfgNinos").checked;
     c.emailAvisos = $("#cfgEmail").value.trim();
     c.instruccionesPago = $("#cfgPago").value.trim();
@@ -468,7 +603,7 @@
       renderConfig();
       state.occDias = {};
       $("#configStatus").textContent = "Cambios guardados.";
-      toast("Listo: la página ya muestra la disponibilidad con estos valores.", "ok");
+      toast("Listo: la página ya muestra la disponibilidad y los precios con estos valores.", "ok");
     } catch (e) {
       if (!authError(e)) toast(e.message, "error");
     } finally {

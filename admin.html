@@ -43,15 +43,6 @@
 
   <main class="container admin-main">
 
-    <!-- Sistema sin conectar -->
-    <section class="admin-card admin-card--narrow" id="viewSetup" hidden>
-      <span class="admin-card__icon"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
-      <h1>El sistema de reservas todavía no está conectado</h1>
-      <p>Mientras tanto, las reservas de la página siguen llegando por WhatsApp. Para que se registren acá hay que instalar el servidor en una cuenta de Google y pegar su dirección en <code>js/config.js</code>. Los pasos están en <code>apps-script/LEEME.md</code>.</p>
-      <p>Podés probar cómo funciona con datos de ejemplo. Quedan guardados solo en este navegador y no se manda ningún mail.</p>
-      <button type="button" class="btn btn--saddle" id="enterDemo">Probar con datos de ejemplo</button>
-    </section>
-
     <!-- Ingreso -->
     <section class="admin-card admin-card--narrow" id="viewLogin" hidden>
       <span class="admin-card__icon"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
@@ -71,7 +62,8 @@
       <div class="tabs" role="tablist" aria-label="Secciones del panel">
         <button type="button" role="tab" class="tab is-active" data-tab="solicitudes" aria-selected="true">Solicitudes <span class="tab__badge" id="badgePendientes" hidden></span></button>
         <button type="button" role="tab" class="tab" data-tab="calendario" aria-selected="false">Calendario</button>
-        <button type="button" role="tab" class="tab" data-tab="config" aria-selected="false">Caballos y señas</button>
+        <button type="button" role="tab" class="tab" data-tab="personas" aria-selected="false">Personas</button>
+        <button type="button" role="tab" class="tab" data-tab="config" aria-selected="false">Caballos y precios</button>
       </div>
 
       <!-- Solicitudes -->
@@ -118,12 +110,27 @@
         <div class="occ-day" id="occDay" hidden></div>
       </div>
 
+      <!-- Registro de personas -->
+      <div class="tab-panel" id="tab-personas" role="tabpanel" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>Registro de personas</h1>
+            <p>Cada persona que tuvo una reserva aceptada, con cuántas veces vino y con quiénes. Se arma con el DNI, así que la reconoce aunque cada vez venga con otro grupo.</p>
+          </div>
+        </div>
+        <div class="reg-tools">
+          <input type="search" id="regBuscar" placeholder="Buscar por nombre o DNI" aria-label="Buscar por nombre o DNI" autocomplete="off" />
+          <span class="reg-count" id="regCount" aria-live="polite"></span>
+        </div>
+        <div class="reg-list" id="regList"></div>
+      </div>
+
       <!-- Configuración -->
       <div class="tab-panel" id="tab-config" role="tabpanel" hidden>
         <div class="panel-head">
           <div>
-            <h1>Caballos y señas</h1>
-            <p>Lo que cargues acá define qué fechas aparecen con lugar en la página y cuánto se cobra de seña.</p>
+            <h1>Caballos y precios</h1>
+            <p>Lo que cargues acá define qué fechas aparecen con lugar en la página, cuánto cuesta cada plan y cuánto se cobra de seña.</p>
           </div>
         </div>
         <form id="configForm" class="config" novalidate>
@@ -149,12 +156,22 @@
           </section>
 
           <section class="admin-card">
-            <h2>Señas por persona</h2>
-            <p class="admin-card__help">Monto de seña por adulto y por niño en cada plan. La página la calcula sola según la cantidad de personas.</p>
-            <table class="cfg-table">
-              <thead><tr><th>Plan</th><th>Por adulto ($)</th><th>Por niño ($)</th></tr></thead>
-              <tbody id="cfgSenas"></tbody>
-            </table>
+            <h2>Precios por persona</h2>
+            <p class="admin-card__help">Cuánto paga cada persona según el plan y el menú que elige. La página suma el total del grupo y lo muestra en cada itinerario.</p>
+            <div class="cfg-scroll">
+              <table class="cfg-table cfg-table--precios">
+                <thead>
+                  <tr><th rowspan="2">Plan</th><th colspan="2">Menú de asado ($)</th><th colspan="2">Menú de empanadas ($)</th></tr>
+                  <tr><th>Adulto</th><th>Niño</th><th>Adulto</th><th>Niño</th></tr>
+                </thead>
+                <tbody id="cfgPrecios"></tbody>
+              </table>
+            </div>
+            <div class="cfg-sena">
+              <label for="cfgSenaPct">Seña</label>
+              <input id="cfgSenaPct" type="number" min="0" max="100" inputmode="numeric" />
+              <span>% del total del grupo</span>
+            </div>
             <label class="check cfg-check"><input type="checkbox" id="cfgNinos" /> Cada niño ocupa un caballo</label>
           </section>
 

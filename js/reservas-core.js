@@ -10,6 +10,12 @@
 //   Día completo usa los dos.
 // - Una solicitud pendiente no ocupa lugar: los caballos se ocupan recién
 //   cuando la reserva se acepta.
+//
+// Precios: cada persona paga según el plan y el menú que elige (adulto o niño).
+// La seña es un porcentaje del total del grupo.
+//
+// Personas: para el seguro se pide nombre y DNI de cada una. Con el DNI se arma
+// el registro de quién vino y cuántas veces, aunque cada vez venga con otro grupo.
 
 var ReservasCore = (function () {
   var PLANES = {
@@ -19,14 +25,14 @@ var ReservasCore = (function () {
   };
   var TURNOS = { m: "Mañana", t: "Tarde" };
   var MENUS = ["Asado", "Empanadas"];
-  var NIVELES = ["Nunca monté", "Monté alguna vez", "Tengo experiencia", "Grupo mixto"];
-  var DIETAS = ["vegetarianos", "celíacos (sin TACC)"];
+  var NIVELES = ["Nunca monté", "Monté alguna vez", "Tengo experiencia"];
   var DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
   var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   var HORIZONTE_DIAS = 120; // hasta cuántos días adelante se puede reservar
   var MAX_RANGO = 62;       // días máximos por consulta de disponibilidad
   var LIMITES = { adultos: [1, 60], ninos: [0, 40] };
   var ESTADOS = ["pendiente", "aceptada", "rechazada"];
+  var MAX_PRECIO = 100000000;
 
   function fail(mensaje, code) {
     var e = new Error(mensaje);
@@ -52,6 +58,10 @@ var ReservasCore = (function () {
     var txt = DIAS[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()] + " de " + d.getFullYear();
     return txt.charAt(0).toUpperCase() + txt.slice(1);
   }
+  function formatearFechaCorta(s) {
+    var d = parseIso(s);
+    return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
+  }
 
   function formatearPesos(n) {
     var entero = Math.round(Number(n) || 0);
@@ -65,16 +75,40 @@ var ReservasCore = (function () {
     return txt;
   }
 
+  // "3 de asado · 1 de empanadas"
+  function describirMenus(personas) {
+    var cuenta = {};
+    (personas || []).forEach(function (p) { cuenta[p.menu] = (cuenta[p.menu] || 0) + 1; });
+    return MENUS.filter(function (m) { return cuenta[m]; })
+      .map(function (m) { return cuenta[m] + " de " + m.toLowerCase(); }).join(" · ");
+  }
+
+  function describirDieta(p) {
+    var d = [];
+    if (p.vegetariano) d.push("vegetariano");
+    if (p.celiaco) d.push("celíaco");
+    var txt = d.join(" y ");
+    return txt ? txt.charAt(0).toUpperCase() + txt.slice(1) : "";
+  }
+
   /* ---------- Configuración ---------- */
+  function preciosVacios() {
+    var precios = {};
+    Object.keys(PLANES).forEach(function (p) {
+      precios[p] = {};
+      MENUS.forEach(function (m) { precios[p][m] = { adulto: 0, nino: 0 }; });
+    });
+    return precios;
+  }
+
   function configPorDefecto() {
     var caballos = [];
     for (var i = 0; i < 7; i++) caballos.push({ m: 0, t: 0 });
-    var senas = {};
-    Object.keys(PLANES).forEach(function (p) { senas[p] = { adulto: 0, nino: 0 }; });
     return {
       caballos: caballos,        // índice 0 = domingo … 6 = sábado
       excepciones: {},           // { "2027-01-01": { m: 0, t: 0 } }
-      senas: senas,              // seña por persona, según plan
+      precios: preciosVacios(),  // { plan: { menú: { adulto, nino } } }, por persona
+      senaPorcentaje: 30,        // la seña es este porcentaje del total
       ninosOcupanCaballo: true,
       instruccionesPago: "",
       emailAvisos: ""
@@ -100,15 +134,43 @@ var ReservasCore = (function () {
       var e = ex[f] || {};
       if (esIso(f)) base.excepciones[f] = { m: entero(e.m, 0, 500), t: entero(e.t, 0, 500) };
     });
-    var senas = cfg.senas || {};
+    var precios = cfg.precios || {};
     Object.keys(PLANES).forEach(function (p) {
-      var s = senas[p] || {};
-      base.senas[p] = { adulto: entero(s.adulto, 0, 100000000), nino: entero(s.nino, 0, 100000000) };
+      var pp = precios[p] || {};
+      MENUS.forEach(function (m) {
+        var v = pp[m] || {};
+        base.precios[p][m] = { adulto: entero(v.adulto, 0, MAX_PRECIO), nino: entero(v.nino, 0, MAX_PRECIO) };
+      });
     });
+    base.senaPorcentaje = cfg.senaPorcentaje == null ? 30 : entero(cfg.senaPorcentaje, 0, 100);
     base.ninosOcupanCaballo = cfg.ninosOcupanCaballo !== false;
     base.instruccionesPago = String(cfg.instruccionesPago || "").slice(0, 2000);
     base.emailAvisos = String(cfg.emailAvisos || "").trim().slice(0, 200);
     return base;
+  }
+
+  // Lo único de la configuración que ve la página pública
+  function preciosPublicos(cfg) {
+    return { precios: cfg.precios, senaPorcentaje: cfg.senaPorcentaje };
+  }
+
+  /* ---------- Precios ---------- */
+  function precioPersona(cfg, plan, menu, nino) {
+    var p = (cfg.precios[plan] || {})[menu];
+    return p ? (nino ? p.nino : p.adulto) : 0;
+  }
+
+  // Total del grupo (cada persona según su menú) y seña. Si falta algún precio, quedan en 0 ("a confirmar").
+  function calcularImporte(cfg, plan, personas) {
+    var total = 0;
+    var completo = (personas || []).length > 0;
+    (personas || []).forEach(function (p) {
+      var precio = precioPersona(cfg, plan, p.menu, p.nino);
+      if (!precio) completo = false;
+      total += precio;
+    });
+    if (!completo) return { total: 0, sena: 0 };
+    return { total: total, sena: Math.round(total * cfg.senaPorcentaje / 100) };
   }
 
   /* ---------- Cupo ---------- */
@@ -145,11 +207,6 @@ var ReservasCore = (function () {
     return PLANES[plan].turnos.every(function (t) { return l[t] >= caballos; });
   }
 
-  function calcularSena(cfg, plan, adultos, ninos) {
-    var s = cfg.senas[plan] || { adulto: 0, nino: 0 };
-    return adultos * s.adulto + ninos * s.nino;
-  }
-
   function validarPlanYPersonas(p) {
     if (!PLANES[p.plan]) fail("Elegí un itinerario válido.");
     var adultos = Math.floor(Number(p.adultos));
@@ -178,36 +235,58 @@ var ReservasCore = (function () {
     for (var f = r.desde; f <= r.hasta; f = sumarDias(f, 1)) {
       if (entraCon(cfg, occ, f, p.plan, caballos)) fechas.push(f);
     }
-    return {
-      fechas: fechas,
-      sena: calcularSena(cfg, p.plan, p.adultos, p.ninos),
-      primera: primeraFecha(hoy),
-      ultima: ultimaFecha(hoy)
-    };
+    return { fechas: fechas, primera: primeraFecha(hoy), ultima: ultimaFecha(hoy) };
+  }
+
+  /* ---------- Personas ---------- */
+  function texto(v, max) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max); }
+
+  // DNI o pasaporte sin puntos, espacios ni guiones, en mayúsculas
+  function normalizarDni(v) { return String(v == null ? "" : v).toUpperCase().replace(/[^0-9A-Z]/g, ""); }
+  function dniValido(dni) { return /^[0-9A-Z]{6,12}$/.test(dni) && /\d/.test(dni); }
+
+  // Los primeros "adultos" son adultos y el resto niños; la persona 1 es el contacto
+  function validarPersonas(lista, adultos, ninos) {
+    lista = Array.isArray(lista) ? lista : [];
+    if (lista.length !== adultos + ninos) fail("Completá los datos de las " + (adultos + ninos) + " personas.");
+    var vistos = {};
+    return lista.map(function (p, i) {
+      p = p || {};
+      var nino = i >= adultos;
+      var quien = nino ? "del niño " + (i - adultos + 1) : "del adulto " + (i + 1);
+      var nombre = texto(p.nombre, 80);
+      if (nombre.length < 3 || nombre.indexOf(" ") < 0) fail("Escribí nombre y apellido " + quien + ".");
+      var dni = normalizarDni(p.dni);
+      if (!dniValido(dni)) fail("Revisá el DNI " + quien + ".");
+      if (vistos[dni]) fail("Hay dos personas con el mismo DNI (" + dni + ").");
+      vistos[dni] = true;
+      return {
+        nombre: nombre,
+        dni: dni,
+        nino: nino,
+        menu: MENUS.indexOf(p.menu) >= 0 ? p.menu : MENUS[0],
+        nivel: NIVELES.indexOf(p.nivel) >= 0 ? p.nivel : NIVELES[0],
+        vegetariano: p.vegetariano === true,
+        celiaco: p.celiaco === true
+      };
+    });
   }
 
   /* ---------- Solicitudes ---------- */
-  function texto(v, max) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max); }
-
   function validarSolicitud(cfg, d, hoy) {
     d = d || {};
     var p = validarPlanYPersonas(d);
     var fecha = String(d.fecha || "");
     if (!esIso(fecha) || fecha < primeraFecha(hoy) || fecha > ultimaFecha(hoy)) fail("Elegí una fecha válida en el calendario.");
-    var nombre = texto(d.nombre, 80);
-    if (nombre.length < 2) fail("Contanos tu nombre y apellido.");
+    var personas = validarPersonas(d.personas, p.adultos, p.ninos);
     var email = texto(d.email, 120).toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) fail("Revisá tu email: lo usamos para mandarte la seña y la confirmación.");
     var telefono = String(d.telefono || "").replace(/\D/g, "");
     if (telefono.length < 8 || telefono.length > 15) fail("Revisá tu teléfono: tiene que tener entre 8 y 15 números.");
-    var menu = MENUS.indexOf(d.menu) >= 0 ? d.menu : MENUS[0];
-    var nivel = NIVELES.indexOf(d.nivel) >= 0 ? d.nivel : NIVELES[0];
-    var dieta = (Array.isArray(d.dieta) ? d.dieta : []).filter(function (x) { return DIETAS.indexOf(x) >= 0; }).join(", ");
     var comentarios = String(d.comentarios || "").trim().slice(0, 1000);
     return {
-      plan: p.plan, adultos: p.adultos, ninos: p.ninos, fecha: fecha,
-      nombre: nombre, email: email, telefono: telefono,
-      menu: menu, nivel: nivel, dieta: dieta, comentarios: comentarios
+      plan: p.plan, adultos: p.adultos, ninos: p.ninos, fecha: fecha, personas: personas,
+      nombre: personas[0].nombre, email: email, telefono: telefono, comentarios: comentarios
     };
   }
 
@@ -221,12 +300,13 @@ var ReservasCore = (function () {
     if (!entraCon(cfg, indexarOcupacion(reservas), v.fecha, v.plan, caballos)) {
       fail("Ya no hay lugar para ese plan en la fecha elegida. Elegí otra fecha.", "sin_lugar");
     }
+    var importe = calcularImporte(cfg, v.plan, v.personas);
     return {
       id: nuevoId(), creada: ahoraIso, estado: "pendiente",
       fecha: v.fecha, plan: v.plan, adultos: v.adultos, ninos: v.ninos, caballos: caballos,
-      sena: calcularSena(cfg, v.plan, v.adultos, v.ninos),
+      total: importe.total, sena: importe.sena,
       nombre: v.nombre, email: v.email, telefono: v.telefono,
-      menu: v.menu, nivel: v.nivel, dieta: v.dieta, comentarios: v.comentarios,
+      personas: v.personas, comentarios: v.comentarios,
       resuelta: "", motivo: ""
     };
   }
@@ -283,16 +363,76 @@ var ReservasCore = (function () {
     return dias;
   }
 
+  /* ---------- Registro de personas ---------- */
+  // Arma, a partir de las reservas aceptadas, una ficha por DNI con cada salida:
+  // la fecha, el plan y con quiénes vino esa vez. Las fechas anteriores a hoy
+  // cuentan como "fue"; las de hoy en adelante, como próximas.
+  function registro(reservas, hoy) {
+    var porDni = {};
+    (reservas || []).forEach(function (r) {
+      if (r.estado !== "aceptada" || !Array.isArray(r.personas)) return;
+      r.personas.forEach(function (p) {
+        var dni = normalizarDni(p.dni);
+        if (!dni) return;
+        var ficha = porDni[dni] || (porDni[dni] = { dni: dni, nombre: p.nombre, visitas: [] });
+        ficha.visitas.push({
+          id: r.id, fecha: r.fecha, plan: r.plan, pasada: r.fecha < hoy, nombre: p.nombre,
+          contacto: r.nombre,
+          companeros: r.personas.filter(function (o) { return normalizarDni(o.dni) !== dni; }).map(function (o) { return o.nombre; }),
+          nivel: p.nivel, vegetariano: p.vegetariano, celiaco: p.celiaco, nino: p.nino
+        });
+      });
+    });
+    return Object.keys(porDni).map(function (dni) {
+      var f = porDni[dni];
+      f.visitas.sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
+      return resumirFicha(f);
+    }).sort(function (a, b) { return b.fue - a.fue || a.nombre.localeCompare(b.nombre); });
+  }
+
+  function resumirFicha(f) {
+    var pasadas = f.visitas.filter(function (v) { return v.pasada; });
+    var proximas = f.visitas.filter(function (v) { return !v.pasada; });
+    // Nombre, nivel y alimentación: los que dio la última vez
+    var ultimo = f.visitas[f.visitas.length - 1] || {};
+    return {
+      dni: f.dni,
+      nombre: ultimo.nombre || f.nombre,
+      fue: pasadas.length,
+      ultima: pasadas.length ? pasadas[pasadas.length - 1].fecha : "",
+      proximas: proximas.length,
+      proxima: proximas.length ? proximas[0].fecha : "",
+      nivel: ultimo.nivel || "",
+      vegetariano: Boolean(ultimo.vegetariano),
+      celiaco: Boolean(ultimo.celiaco),
+      nino: Boolean(ultimo.nino),
+      visitas: f.visitas
+    };
+  }
+
+  // Antecedentes de una persona sin contar una reserva en particular (la que se está mirando)
+  function antecedentes(ficha, excluirId) {
+    if (!ficha) return { fue: 0, ultima: "", proximas: 0, proxima: "", visitas: [] };
+    return resumirFicha({
+      dni: ficha.dni, nombre: ficha.nombre,
+      visitas: ficha.visitas.filter(function (v) { return v.id !== excluirId; })
+    });
+  }
+
   return {
-    PLANES: PLANES, TURNOS: TURNOS, MENUS: MENUS, NIVELES: NIVELES, DIETAS: DIETAS, ESTADOS: ESTADOS,
+    PLANES: PLANES, TURNOS: TURNOS, MENUS: MENUS, NIVELES: NIVELES, ESTADOS: ESTADOS,
     DIAS: DIAS, MESES: MESES, LIMITES: LIMITES, HORIZONTE_DIAS: HORIZONTE_DIAS,
     fail: fail, iso: iso, parseIso: parseIso, esIso: esIso, sumarDias: sumarDias, diaSemana: diaSemana,
     primeraFecha: primeraFecha, ultimaFecha: ultimaFecha,
-    formatearFecha: formatearFecha, formatearPesos: formatearPesos, describirPersonas: describirPersonas,
-    configPorDefecto: configPorDefecto, normalizarConfig: normalizarConfig,
-    capacidad: capacidad, caballosNecesarios: caballosNecesarios, calcularSena: calcularSena,
+    formatearFecha: formatearFecha, formatearFechaCorta: formatearFechaCorta, formatearPesos: formatearPesos,
+    describirPersonas: describirPersonas, describirMenus: describirMenus, describirDieta: describirDieta,
+    configPorDefecto: configPorDefecto, normalizarConfig: normalizarConfig, preciosPublicos: preciosPublicos,
+    capacidad: capacidad, caballosNecesarios: caballosNecesarios,
+    precioPersona: precioPersona, calcularImporte: calcularImporte,
+    normalizarDni: normalizarDni, dniValido: dniValido,
     disponibilidad: disponibilidad, validarSolicitud: validarSolicitud,
     crearSolicitud: crearSolicitud, aceptar: aceptar, rechazar: rechazar,
-    listar: listar, ocupacion: ocupacion
+    listar: listar, ocupacion: ocupacion,
+    registro: registro, antecedentes: antecedentes
   };
 })();
