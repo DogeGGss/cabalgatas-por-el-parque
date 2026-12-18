@@ -14,7 +14,10 @@ var CPPApi = (function () {
   })();
 
   function isRemote() { return Boolean(CFG.API_URL); }
-  function isDemo() { return !isRemote() && Boolean(storage) && storage.getItem(DEMO_FLAG) === "1"; }
+  function demoPorDefecto() { return CFG.DEMO_POR_DEFECTO === true; }
+  function isDemo() {
+    return !isRemote() && Boolean(storage) && (demoPorDefecto() || storage.getItem(DEMO_FLAG) === "1");
+  }
   function isEnabled() { return isRemote() || isDemo(); }
 
   /* ---------- Servidor (Apps Script) ---------- */
@@ -164,20 +167,26 @@ var CPPApi = (function () {
   // Franja que avisa que se está usando el modo demo (en la página y en el panel)
   function mountDemoBar(opciones) {
     var o = opciones || {};
+    var fijo = demoPorDefecto();
     var bar = document.createElement("div");
     bar.className = "demo-bar";
     bar.setAttribute("role", "status");
-    bar.innerHTML = '<span><strong>Modo demo:</strong> las reservas quedan guardadas solo en este navegador.</span>' +
+    bar.innerHTML = (fijo
+      ? '<span><strong>Prototipo:</strong> las reservas son de prueba y quedan solo en este navegador.</span>'
+      : '<span><strong>Modo demo:</strong> las reservas quedan guardadas solo en este navegador.</span>') +
       '<span class="demo-bar__actions">' +
-      (o.enPanel ? '<a href="./#reservar">Probar una reserva</a>' : '<a href="admin.html">Ir al panel</a>') +
-      '<button type="button">Salir del modo demo</button></span>';
+      (o.enPanel ? '<a href="./#reservar">Probar una reserva</a>' : '<a href="admin.html">Ver el panel</a>') +
+      '<button type="button">' + (fijo ? "Reiniciar datos de ejemplo" : "Salir del modo demo") + "</button></span>";
     bar.querySelector("button").addEventListener("click", function () {
-      exitDemo();
+      if (fijo) resetDemo(); else exitDemo();
       window.location.reload();
     });
     document.body.appendChild(bar);
     document.body.classList.add("has-demo-bar");
   }
+
+  // Con el demo activado por defecto, cada visitante arranca con los datos de ejemplo
+  if (isDemo() && !storage.getItem(DEMO_CONFIG)) sembrarDemo();
 
   var api = {
     isRemote: isRemote, isDemo: isDemo, isEnabled: isEnabled,
