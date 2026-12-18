@@ -68,8 +68,8 @@
         <span class="brand__name">Cabalgatas<em>por el parque</em></span>
       </a>
       <nav class="nav__links" id="navLinks" aria-label="Secciones">
-        <a href="#itinerarios">Itinerarios</a>
         <a href="#el-lugar">El lugar</a>
+        <a href="#itinerarios">Itinerarios</a>
         <a href="#preguntas">Preguntas</a>
         <a href="admin.html" class="nav__admin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>Administración</a>
       </nav>
@@ -152,74 +152,6 @@
       </div>
     </section>
 
-    <!-- ============ ITINERARIOS ============ -->
-    <section class="section section--paper" id="itinerarios">
-      <div class="container">
-        <header class="section__head reveal">
-          <p class="eyebrow">Itinerarios</p>
-          <h2>Elegí cómo vivir el día</h2>
-          <p>Tres propuestas para disfrutar el parque a caballo. Cada cabalgata dura 2 horas y siempre es guiada.</p>
-        </header>
-
-        <div class="plans">
-          <article class="plan reveal" data-plan-card="Mañana de campo">
-            <span class="plan__tag">Por la mañana</span>
-            <h3>Mañana de campo</h3>
-            <p class="plan__meta">1 cabalgata de 2 h</p>
-            <ol class="plan__steps">
-              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-breakfast"/></svg></span><span><strong>Desayuno de campo</strong></span></li>
-              <li class="is-ride"><span class="plan__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span><span><strong>Cabalgata guiada</strong><small>2 horas</small></span></li>
-              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-lunch"/></svg></span><span><strong>Almuerzo</strong><small>Asado o empanadas, con bebidas</small></span></li>
-            </ol>
-            <div class="plan__price" data-precio-plan="Mañana de campo" hidden></div>
-            <button type="button" class="btn btn--ghost btn--block" data-plan="Mañana de campo">Reservar este plan</button>
-          </article>
-
-          <article class="plan reveal" data-plan-card="Tarde de campo">
-            <span class="plan__tag">Por la tarde</span>
-            <h3>Tarde de campo</h3>
-            <p class="plan__meta">1 cabalgata de 2 h</p>
-            <ol class="plan__steps">
-              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-lunch"/></svg></span><span><strong>Almuerzo</strong><small>Asado o empanadas, con bebidas</small></span></li>
-              <li class="is-ride"><span class="plan__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span><span><strong>Cabalgata guiada</strong><small>2 horas</small></span></li>
-              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-tea"/></svg></span><span><strong>Merienda</strong></span></li>
-            </ol>
-            <div class="plan__price" data-precio-plan="Tarde de campo" hidden></div>
-            <button type="button" class="btn btn--ghost btn--block" data-plan="Tarde de campo">Reservar este plan</button>
-          </article>
-
-          <article class="plan plan--feature reveal" data-plan-card="Día completo">
-            <span class="plan__tag">Todo el día</span>
-            <h3>Día completo</h3>
-            <p class="plan__meta">2 cabalgatas de 2 h cada una</p>
-            <ol class="plan__steps">
-              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-breakfast"/></svg></span><span><strong>Desayuno de campo</strong></span></li>
-              <li class="is-ride"><span class="plan__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span><span><strong>Cabalgata guiada</strong><small>2 horas</small></span></li>
-              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-lunch"/></svg></span><span><strong>Almuerzo</strong><small>Asado o empanadas, con bebidas</small></span></li>
-              <li class="is-ride"><span class="plan__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span><span><strong>Segunda cabalgata</strong><small>2 horas</small></span></li>
-              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-tea"/></svg></span><span><strong>Merienda</strong></span></li>
-            </ol>
-            <div class="plan__price" data-precio-plan="Día completo" hidden></div>
-            <button type="button" class="btn btn--sun btn--block" data-plan="Día completo">Reservar este plan</button>
-          </article>
-        </div>
-
-        <div class="lunch reveal">
-          <div class="lunch__intro">
-            <span class="lunch__icon"><svg viewBox="0 0 24 24"><use href="#i-lunch"/></svg></span>
-            <div>
-              <strong>El almuerzo, a elección</strong>
-              <span>En los tres itinerarios cada persona elige su menú. Los dos incluyen bebidas y el precio depende del menú.</span>
-            </div>
-          </div>
-          <ul class="lunch__options">
-            <li><strong>Menú de asado</strong><small>Bebidas incluidas</small></li>
-            <li><strong>Menú de empanadas</strong><small>Bebidas incluidas</small></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
     <!-- ============ EL LUGAR ============ -->
     <section class="section section--cream" id="el-lugar">
       <div class="container">
@@ -292,114 +224,70 @@
       </div>
     </section>
 
-    <!-- ============ RESERVA ============ -->
-    <!-- Se muestra al tocar "Reservar este plan" en un itinerario -->
-    <section class="section section--paper booking" id="reservar" hidden>
+    <!-- ============ ITINERARIOS ============ -->
+    <section class="section section--paper" id="itinerarios">
       <div class="container">
-        <header class="section__head">
-          <p class="eyebrow">Tu reserva</p>
-          <h2>Completá tu reserva</h2>
-          <p>Elegí cuántos son y una fecha con lugar, y cargá los datos de cada persona. Te mandamos por mail el monto de la seña, y la reserva queda confirmada cuando la recibimos.</p>
+        <header class="section__head reveal">
+          <p class="eyebrow">Itinerarios</p>
+          <h2>Elegí cómo vivir el día</h2>
+          <p>Tres propuestas para disfrutar el parque a caballo. Cada cabalgata dura 2 horas y siempre es guiada.</p>
         </header>
 
-        <div class="booking__grid">
-          <div class="booking__main">
-            <form class="form" id="bookingForm" novalidate>
-              <div class="chosen">
-                <div>
-                  <span class="chosen__label">Plan elegido</span>
-                  <strong id="chosenPlan">—</strong>
-                  <small id="chosenDetalle"></small>
-                </div>
-                <a href="#itinerarios" class="chosen__change">Cambiar plan</a>
-              </div>
+        <div class="plans">
+          <article class="plan reveal" data-plan-card="Mañana de campo">
+            <span class="plan__tag">Por la mañana</span>
+            <h3>Mañana de campo</h3>
+            <p class="plan__meta">1 cabalgata de 2 h</p>
+            <ol class="plan__steps">
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-breakfast"/></svg></span><span><strong>Desayuno de campo</strong></span></li>
+              <li class="is-ride"><span class="plan__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span><span><strong>Cabalgata guiada</strong><small>2 horas</small></span></li>
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-lunch"/></svg></span><span><strong>Almuerzo</strong><small>Asado o empanadas, con bebidas</small></span></li>
+            </ol>
+            <div class="plan__price" data-precio-plan="Mañana de campo" hidden></div>
+            <a href="reservar.html?plan=Ma%C3%B1ana%20de%20campo" class="btn btn--ghost btn--block">Reservar este plan</a>
+          </article>
 
-              <div class="field">
-                <span class="label">¿Cuántos son?</span>
-                <div class="people">
-                  <div class="stepper" data-name="adultos">
-                    <span class="stepper__label">Adultos</span>
-                    <button type="button" data-step="-1" aria-label="Menos adultos">−</button>
-                    <output id="adultos">2</output>
-                    <button type="button" data-step="1" aria-label="Más adultos">+</button>
-                  </div>
-                  <div class="stepper" data-name="ninos">
-                    <span class="stepper__label">Niños</span>
-                    <button type="button" data-step="-1" aria-label="Menos niños">−</button>
-                    <output id="ninos">0</output>
-                    <button type="button" data-step="1" aria-label="Más niños">+</button>
-                  </div>
-                </div>
-              </div>
+          <article class="plan reveal" data-plan-card="Tarde de campo">
+            <span class="plan__tag">Por la tarde</span>
+            <h3>Tarde de campo</h3>
+            <p class="plan__meta">1 cabalgata de 2 h</p>
+            <ol class="plan__steps">
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-lunch"/></svg></span><span><strong>Almuerzo</strong><small>Asado o empanadas, con bebidas</small></span></li>
+              <li class="is-ride"><span class="plan__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span><span><strong>Cabalgata guiada</strong><small>2 horas</small></span></li>
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-tea"/></svg></span><span><strong>Merienda</strong></span></li>
+            </ol>
+            <div class="plan__price" data-precio-plan="Tarde de campo" hidden></div>
+            <a href="reservar.html?plan=Tarde%20de%20campo" class="btn btn--ghost btn--block">Reservar este plan</a>
+          </article>
 
-              <div class="field" id="calField">
-                <span class="label">Fecha</span>
-                <div class="cal" id="calendar" aria-label="Calendario de disponibilidad"></div>
-                <small class="field__error">Elegí una fecha con lugar en el calendario.</small>
-              </div>
+          <article class="plan plan--feature reveal" data-plan-card="Día completo">
+            <span class="plan__tag">Todo el día</span>
+            <h3>Día completo</h3>
+            <p class="plan__meta">2 cabalgatas de 2 h cada una</p>
+            <ol class="plan__steps">
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-breakfast"/></svg></span><span><strong>Desayuno de campo</strong></span></li>
+              <li class="is-ride"><span class="plan__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span><span><strong>Cabalgata guiada</strong><small>2 horas</small></span></li>
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-lunch"/></svg></span><span><strong>Almuerzo</strong><small>Asado o empanadas, con bebidas</small></span></li>
+              <li class="is-ride"><span class="plan__icon"><svg viewBox="0 0 100 76"><use href="#horse" fill="currentColor" stroke="none"/></svg></span><span><strong>Segunda cabalgata</strong><small>2 horas</small></span></li>
+              <li><span class="plan__icon"><svg viewBox="0 0 24 24"><use href="#i-tea"/></svg></span><span><strong>Merienda</strong></span></li>
+            </ol>
+            <div class="plan__price" data-precio-plan="Día completo" hidden></div>
+            <a href="reservar.html?plan=D%C3%ADa%20completo" class="btn btn--sun btn--block">Reservar este plan</a>
+          </article>
+        </div>
 
-              <fieldset class="field">
-                <legend class="label">Quiénes vienen</legend>
-                <p class="field__hint">Para el seguro necesitamos el nombre y el DNI de cada persona. Contanos también qué menú elige cada uno, su experiencia a caballo y si es vegetariano o celíaco.</p>
-                <div class="persons" id="persons"></div>
-              </fieldset>
-
-              <div class="field-row field-row--even">
-                <div class="field">
-                  <label for="email">Email de contacto</label>
-                  <input id="email" name="email" type="email" autocomplete="email" placeholder="tu@email.com" />
-                  <small class="field__error">Revisá tu email: ahí te mandamos la seña y la confirmación.</small>
-                </div>
-                <div class="field">
-                  <label for="telefono">Teléfono de contacto</label>
-                  <input id="telefono" name="telefono" type="tel" autocomplete="tel" placeholder="Ej: 11 2345-6789" />
-                  <small class="field__error">Revisá tu teléfono.</small>
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="comentarios">Comentarios <span class="optional">(opcional)</span></label>
-                <textarea id="comentarios" name="comentarios" rows="3" placeholder="¿Festejan algo? ¿Alguna consulta?"></textarea>
-              </div>
-
-              <div class="hp" aria-hidden="true">
-                <label for="sitio">No completar</label>
-                <input id="sitio" name="sitio" type="text" tabindex="-1" autocomplete="off" />
-              </div>
-
-              <button type="submit" class="btn btn--saddle btn--block" id="submitOnline">Enviar solicitud de reserva</button>
-              <p class="form__alert" id="formAlert" role="alert" hidden></p>
-              <p class="form__note">Todavía no pagás nada: primero te mandamos por mail el monto de la seña y cómo pagarla.</p>
-            </form>
-
-            <div class="done" id="bookingDone" tabindex="-1" hidden>
-              <span class="done__icon"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-              <h3>¡Recibimos tu solicitud!</h3>
-              <p id="doneText"></p>
-              <p class="done__demo" id="doneDemo" hidden></p>
-              <div class="done__actions">
-                <a class="btn btn--saddle" id="donePanel" href="admin.html" hidden>Ver mi solicitud en el panel</a>
-                <button type="button" class="btn btn--ghost" id="doneAgain">Hacer otra reserva</button>
-              </div>
+        <div class="lunch reveal">
+          <div class="lunch__intro">
+            <span class="lunch__icon"><svg viewBox="0 0 24 24"><use href="#i-lunch"/></svg></span>
+            <div>
+              <strong>El almuerzo, a elección</strong>
+              <span>En los tres itinerarios cada persona elige su menú. Los dos incluyen bebidas y el precio depende del menú.</span>
             </div>
           </div>
-
-          <aside class="summary" aria-live="polite">
-            <h3>Tu reserva</h3>
-            <dl class="summary__list">
-              <div><dt>Plan</dt><dd id="sumPlan">—</dd></div>
-              <div><dt>Fecha</dt><dd id="sumFecha">Elegí una fecha</dd></div>
-              <div><dt>Personas</dt><dd id="sumPersonas">—</dd></div>
-              <div><dt>Almuerzo</dt><dd id="sumMenu">—</dd></div>
-              <div><dt>Total</dt><dd id="sumTotal">—</dd></div>
-            </dl>
-            <div class="summary__sena">
-              <span>Seña a pagar<small id="sumPct"></small></span>
-              <strong id="sumSena">—</strong>
-            </div>
-            <p class="summary__note">Cada persona paga según el plan y el menú que elige. Te mandamos por mail cómo pagar la seña; cuando la recibimos, te confirmamos la reserva.</p>
-            <a class="summary__wa" id="summaryWa" href="https://wa.me/5491168628703" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg> ¿Tenés una consulta? Escribinos por WhatsApp</a>
-          </aside>
+          <ul class="lunch__options">
+            <li><strong>Menú de asado</strong><small>Bebidas incluidas</small></li>
+            <li><strong>Menú de empanadas</strong><small>Bebidas incluidas</small></li>
+          </ul>
         </div>
       </div>
     </section>
@@ -472,8 +360,8 @@
       <div>
         <h4>Explorá</h4>
         <ul>
-          <li><a href="#itinerarios">Itinerarios</a></li>
           <li><a href="#el-lugar">El lugar</a></li>
+          <li><a href="#itinerarios">Itinerarios</a></li>
           <li><a href="#preguntas">Preguntas frecuentes</a></li>
         </ul>
       </div>
@@ -488,6 +376,7 @@
   <script src="js/config.js"></script>
   <script src="js/reservas-core.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/sitio.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -372,10 +372,11 @@
   }
 
   function turnoHtml(nombre, cap, ocup) {
-    if (cap === 0) return `<span class="occ__t is-closed">${nombre} —</span>`;
+    if (cap === 0) return `<span class="occ__t is-closed"><span class="occ__l">${nombre} </span>—</span>`;
     const libres = Math.max(0, cap - ocup);
     const cls = libres === 0 ? "is-full" : libres <= Math.max(2, Math.floor(cap / 4)) ? "is-low" : "is-ok";
-    return `<span class="occ__t ${cls}" title="${libres} libres de ${cap}">${nombre} <b>${libres}</b><small>/${cap}</small></span>`;
+    // Se muestra cuántos están ocupados (gente anotada) sobre el total de caballos del turno
+    return `<span class="occ__t ${cls}" title="${ocup} ocupados de ${cap}${libres ? ` · ${libres} libres` : " · completo"}"><span class="occ__l">${nombre} </span><b>${ocup}</b><small>/${cap}</small></span>`;
   }
 
   function renderOcc() {
@@ -408,7 +409,7 @@
     const box = $("#occDay");
     const delDia = state.reservas.filter((r) => r.fecha === f && r.estado !== "rechazada")
       .sort((a, b) => (a.estado === b.estado ? 0 : a.estado === "aceptada" ? -1 : 1));
-    const fila = (nombre, cap, ocup) => `<li><strong>${nombre}</strong> ${cap === 0 ? "cerrado" : `${Math.max(0, cap - ocup)} libres de ${cap} (${ocup} ocupados)`}</li>`;
+    const fila = (nombre, cap, ocup) => `<li><strong>${nombre}</strong> ${cap === 0 ? "cerrado" : `${ocup} de ${cap} caballos ocupados · ${ocup >= cap ? "completo" : `${cap - ocup} libres`}`}</li>`;
     box.innerHTML = `
       <h2>${esc(Core.formatearFecha(f))}${info.excepcion ? ` <span class="badge badge--ex">Excepción</span>` : ""}</h2>
       <ul class="occ-day__turnos">${fila("Mañana:", info.cap.m, info.occ.m)}${fila("Tarde:", info.cap.t, info.occ.t)}</ul>

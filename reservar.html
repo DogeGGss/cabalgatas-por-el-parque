@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Reservá tu día · Cabalgatas por el parque</title>
+  <meta name="theme-color" content="#2f3b2a" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐴</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="page-reserva">
+
+  <!-- Símbolos reutilizables -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="horse" viewBox="0 0 100 76">
+        <path d="M22 34C30 28 55 28 66 30C70 24 74 16 80 12L83 6L85 12C90 14 96 20 98 25C98 28 95 29 92 28C88 27 84 26 81 27C78 32 76 38 75 44C75 48 74 52 73 55L74 74L71 74L69 58L66 58L65 73L62 73L63 57C55 59 40 59 33 56L31 72L28 72L28 57L25 57L23 71L20 71L21 52C19 50 19 47 19 44C15 49 11 57 9 64C9 56 12 45 17 38C18 36 20 35 22 34Z"/>
+      </symbol>
+      <symbol id="rider" viewBox="0 0 100 76">
+        <use href="#horse"/>
+        <path d="M43 31L52 31L55 15C55 13 53 11 51 11L47 12C45 13 44 15 44 17Z"/>
+        <path d="M46 30L43 42L47 43L50 31Z"/>
+        <circle cx="50" cy="7" r="4"/>
+        <ellipse cx="50" cy="4" rx="7" ry="1.6"/>
+        <path d="M46 4C46 1 48 0 50 0C52 0 54 1 54 4Z"/>
+      </symbol>
+      <symbol id="i-wa" viewBox="0 0 24 24">
+        <path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M8.6 7.4c.3-.6.6-.6 1-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.3 0 .5-.1.7l-.6.7c-.1.2-.1.4 0 .6.6 1.1 1.5 2 2.6 2.6.2.1.4.1.6 0l.7-.6c.2-.2.4-.2.7-.1l1.9.8c.3.1.4.3.4.5v.6c0 .4 0 .7-.6 1-.6.4-1.7.6-3.2 0-1.9-.8-3.6-2.5-4.4-4.4-.6-1.5-.4-2.6-.1-3.1z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-breakfast" viewBox="0 0 24 24">
+        <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3c-.8 1 .8 2 0 3M12 3c-.8 1 .8 2 0 3"/>
+      </symbol>
+      <symbol id="i-lunch" viewBox="0 0 24 24">
+        <path d="M3 10h18M5 10l1 3h12l1-3M7 13v6M17 13v6M8 7c-.6-1 .6-2 0-3M12 7c-.6-1 .6-2 0-3M16 7c-.6-1 .6-2 0-3"/>
+      </symbol>
+      <symbol id="i-tea" viewBox="0 0 24 24">
+        <path d="M5 12h12v2a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6v-2zM17 13h1a2 2 0 0 1 0 4h-1.3M8 9l1-4M12 9V4M16 9l-1-4"/>
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+      </symbol>
+      <symbol id="i-ig" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-shoe" viewBox="0 0 24 24">
+        <path d="M6 20.5C4 18 3 15 3 11.5 3 6.5 7 3 12 3s9 3.5 9 8.5c0 3.5-1 6.5-3 9h-3.2c1.9-2.6 2.8-5.5 2.8-8.7 0-3.3-2.3-5.6-5.6-5.6S6.4 8.5 6.4 11.8c0 3.2.9 6.1 2.8 8.7z" fill="currentColor"/>
+        <circle cx="5.8" cy="13" r=".8" fill="#fbf7f0"/><circle cx="18.2" cy="13" r=".8" fill="#fbf7f0"/>
+        <circle cx="7.2" cy="7.8" r=".8" fill="#fbf7f0"/><circle cx="16.8" cy="7.8" r=".8" fill="#fbf7f0"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav is-scrolled" id="nav">
+    <div class="container nav__inner">
+      <a href="./" class="brand" aria-label="Cabalgatas por el parque, inicio">
+        <span class="brand__mark"><svg><use href="#i-shoe"/></svg></span>
+        <span class="brand__name">Cabalgatas<em>por el parque</em></span>
+      </a>
+      <nav class="nav__links" id="navLinks" aria-label="Secciones">
+        <a href="./#itinerarios">← Ver los planes</a>
+        <a href="./#preguntas">Preguntas</a>
+        <a href="admin.html" class="nav__admin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>Administración</a>
+      </nav>
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ RESERVA ============ -->
+    <!-- Se llega desde "Reservar este plan" en un itinerario: reservar.html?plan=… -->
+    <section class="section section--paper booking booking--page" id="reservar">
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow">Tu reserva</p>
+          <h1>Completá tu reserva</h1>
+          <p>Elegí cuántos son y una fecha con lugar, y cargá los datos de cada persona. Te mandamos por mail el monto de la seña, y la reserva queda confirmada cuando la recibimos.</p>
+        </header>
+
+        <div class="booking__grid">
+          <div class="booking__main">
+            <form class="form" id="bookingForm" novalidate>
+              <div class="chosen">
+                <div>
+                  <span class="chosen__label">Plan elegido</span>
+                  <strong id="chosenPlan">—</strong>
+                  <small id="chosenDetalle"></small>
+                </div>
+                <a href="./#itinerarios" class="chosen__change">Cambiar plan</a>
+              </div>
+
+              <div class="field">
+                <span class="label">¿Cuántos son?</span>
+                <div class="people">
+                  <div class="stepper" data-name="adultos">
+                    <span class="stepper__label">Adultos</span>
+                    <button type="button" data-step="-1" aria-label="Menos adultos">−</button>
+                    <output id="adultos">2</output>
+                    <button type="button" data-step="1" aria-label="Más adultos">+</button>
+                  </div>
+                  <div class="stepper" data-name="ninos">
+                    <span class="stepper__label">Niños</span>
+                    <button type="button" data-step="-1" aria-label="Menos niños">−</button>
+                    <output id="ninos">0</output>
+                    <button type="button" data-step="1" aria-label="Más niños">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field" id="calField">
+                <span class="label">Fecha</span>
+                <div class="cal" id="calendar" aria-label="Calendario de disponibilidad"></div>
+                <small class="field__error">Elegí una fecha con lugar en el calendario.</small>
+              </div>
+
+              <fieldset class="field">
+                <legend class="label">Quiénes vienen</legend>
+                <p class="field__hint">Para el seguro necesitamos el nombre y el DNI de cada persona. Contanos también qué menú elige cada uno, su experiencia a caballo y si es vegetariano o celíaco. La primera persona es el contacto de la reserva.</p>
+                <div class="persons" id="persons"></div>
+              </fieldset>
+
+              <div class="field">
+                <label for="comentarios">Comentarios <span class="optional">(opcional)</span></label>
+                <textarea id="comentarios" name="comentarios" rows="3" placeholder="¿Festejan algo? ¿Alguna consulta?"></textarea>
+              </div>
+
+              <div class="hp" aria-hidden="true">
+                <label for="sitio">No completar</label>
+                <input id="sitio" name="sitio" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <button type="submit" class="btn btn--saddle btn--block" id="submitOnline">Enviar solicitud de reserva</button>
+              <p class="form__alert" id="formAlert" role="alert" hidden></p>
+              <p class="form__note">Todavía no pagás nada: primero te mandamos por mail el monto de la seña y cómo pagarla.</p>
+            </form>
+
+            <div class="done" id="bookingDone" tabindex="-1" hidden>
+              <span class="done__icon"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+              <h3>¡Recibimos tu solicitud!</h3>
+              <p id="doneText"></p>
+              <p class="done__demo" id="doneDemo" hidden></p>
+              <div class="done__actions">
+                <a class="btn btn--saddle" id="donePanel" href="admin.html" hidden>Ver mi solicitud en el panel</a>
+                <a class="btn btn--ghost" href="./#itinerarios">Hacer otra reserva</a>
+              </div>
+            </div>
+          </div>
+
+          <aside class="summary" aria-live="polite">
+            <h3>Tu reserva</h3>
+            <dl class="summary__list">
+              <div><dt>Plan</dt><dd id="sumPlan">—</dd></div>
+              <div><dt>Fecha</dt><dd id="sumFecha">Elegí una fecha</dd></div>
+              <div><dt>Personas</dt><dd id="sumPersonas">—</dd></div>
+              <div><dt>Almuerzo</dt><dd id="sumMenu">—</dd></div>
+              <div><dt>Total</dt><dd id="sumTotal">—</dd></div>
+            </dl>
+            <div class="summary__sena">
+              <span>Seña a pagar<small id="sumPct"></small></span>
+              <strong id="sumSena">—</strong>
+            </div>
+            <p class="summary__note">Cada persona paga según el plan y el menú que elige. Te mandamos por mail cómo pagar la seña; cuando la recibimos, te confirmamos la reserva.</p>
+            <a class="summary__wa" id="summaryWa" href="https://wa.me/5491168628703" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg> ¿Tenés una consulta? Escribinos por WhatsApp</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <a href="./" class="brand brand--light">
+          <span class="brand__mark"><svg><use href="#i-shoe"/></svg></span>
+          <span class="brand__name">Cabalgatas<em>por el parque</em></span>
+        </a>
+        <p>Cabalgatas guiadas en el Parque Pereyra Iraola, Zona Sur, a 40 minutos de CABA.<br />Day trip with horses near Buenos Aires.</p>
+      </div>
+      <div>
+        <h4>Contacto</h4>
+        <ul>
+          <li><a href="https://wa.me/5491168628703" target="_blank" rel="noopener">WhatsApp · 11 6862-8703</a></li>
+          <li><a href="https://www.instagram.com/cabalgatasporelparque/" target="_blank" rel="noopener">@cabalgatasporelparque</a></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Parque%20Pereyra%20Iraola%2C%20Buenos%20Aires" target="_blank" rel="noopener">Parque Pereyra Iraola, Zona Sur</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Explorá</h4>
+        <ul>
+          <li><a href="./#itinerarios">Itinerarios</a></li>
+          <li><a href="./#el-lugar">El lugar</a></li>
+          <li><a href="./#preguntas">Preguntas frecuentes</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span id="year"></span> Cabalgatas por el parque</span>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/reservas-core.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/sitio.js"></script>
+  <script src="js/reserva.js"></script>
+</body>
+</html>
