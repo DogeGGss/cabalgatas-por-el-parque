@@ -16,7 +16,10 @@
     config: null,
     occMonth: (() => { const d = new Date(); d.setDate(1); return d; })(),
     occDias: {},
-    occSelected: null
+    occSelected: null,
+    // Solicitud recién hecha desde la página (admin.html?solicitud=ID): se muestra marcada
+    highlight: new URLSearchParams(window.location.search).get("solicitud"),
+    highlightPending: true
   };
 
   /* ---------- Vistas y avisos ---------- */
@@ -128,7 +131,18 @@
     try {
       const res = await Api.listar(state.token);
       state.reservas = res.reservas || [];
+      const nueva = state.highlightPending && state.reservas.find((r) => r.id === state.highlight);
+      if (nueva) {
+        state.filtro = nueva.estado;
+        $$(".filter").forEach((b) => b.classList.toggle("is-active", b.dataset.filter === nueva.estado));
+      }
       renderReservas();
+      if (nueva) {
+        state.highlightPending = false;
+        const card = $(`.req[data-id="${CSS.escape(nueva.id)}"]`);
+        if (card) card.scrollIntoView({ block: "center", behavior: "smooth" });
+        window.history.replaceState(null, "", window.location.pathname);
+      }
     } catch (e) {
       if (!authError(e)) list.innerHTML = `<p class="empty empty--error">${esc(e.message)}</p>`;
     }
@@ -208,14 +222,21 @@
         </div>`;
     }
 
+    // En el prototipo, distingue las solicitudes hechas desde la página de las de ejemplo
+    const desdeLaPagina = Api.isDemo() && !String(r.id).startsWith("DEMO");
+    const marcada = r.id === state.highlight;
+
     return `
-      <article class="req req--${esc(r.estado)}">
+      <article class="req req--${esc(r.estado)}${marcada ? " is-highlight" : ""}" data-id="${esc(r.id)}">
         <header class="req__head">
           <div>
             <span class="req__date">${esc(Core.formatearFecha(r.fecha))}</span>
             <h3>${esc(r.plan)} · ${esc(Core.describirPersonas(Number(r.adultos), Number(r.ninos)))}</h3>
           </div>
-          <span class="badge badge--${esc(r.estado)}">${ESTADO_TXT[r.estado] || esc(r.estado)}</span>
+          <div class="req__badges">
+            ${marcada ? `<span class="badge badge--nueva">Tu solicitud</span>` : desdeLaPagina ? `<span class="badge badge--nueva">Hecha desde la página</span>` : ""}
+            <span class="badge badge--${esc(r.estado)}">${ESTADO_TXT[r.estado] || esc(r.estado)}</span>
+          </div>
         </header>
         <dl class="req__grid">${filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
         ${avisos}${acciones}

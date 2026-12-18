@@ -388,6 +388,10 @@
       const demo = $("#doneDemo");
       demo.textContent = res.demoAviso || "";
       demo.hidden = !res.demoAviso;
+      // En el prototipo, lleva al panel con la solicitud recién hecha marcada
+      const toPanel = $("#donePanel");
+      toPanel.hidden = !(Api.isDemo() && res.id);
+      toPanel.href = `admin.html?solicitud=${encodeURIComponent(res.id || "")}`;
       form.hidden = true;
       done.hidden = false;
       done.focus();

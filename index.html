@@ -71,6 +71,7 @@
         <a href="#itinerarios">Itinerarios</a>
         <a href="#el-lugar">El lugar</a>
         <a href="#preguntas">Preguntas</a>
+        <a href="admin.html" class="nav__admin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>Administración</a>
         <a href="#reservar" class="btn btn--sm btn--saddle">Reservar</a>
       </nav>
       <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks">
@@ -422,7 +423,10 @@
               <h3>¡Recibimos tu solicitud!</h3>
               <p id="doneText"></p>
               <p class="done__demo" id="doneDemo" hidden></p>
-              <button type="button" class="btn btn--ghost" id="doneAgain">Hacer otra reserva</button>
+              <div class="done__actions">
+                <a class="btn btn--saddle" id="donePanel" href="admin.html" hidden>Ver mi solicitud en el panel</a>
+                <button type="button" class="btn btn--ghost" id="doneAgain">Hacer otra reserva</button>
+              </div>
             </div>
           </div>
 
@@ -532,7 +536,6 @@
     </div>
     <div class="container footer__bottom">
       <span>© <span id="year"></span> Cabalgatas por el parque</span>
-      <a class="footer__admin" href="admin.html"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg> Administración</a>
     </div>
   </footer>
 

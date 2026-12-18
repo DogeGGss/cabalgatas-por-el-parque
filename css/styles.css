@@ -187,6 +187,8 @@ p { margin: 0 0 1em; }
   transition: transform .25s ease;
 }
 .nav__links a:not(.btn):hover::after { transform: scaleX(1); }
+.nav__admin { display: inline-flex; align-items: center; gap: .4rem; }
+.nav__admin svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .nav__toggle {
   display: none;
   width: 44px; height: 44px;
@@ -700,6 +702,7 @@ body.reservas-online [data-only="whatsapp"] { display: none !important; }
 .done h3 { font-size: 1.7rem; }
 .done p { color: var(--muted); }
 .done p strong { color: var(--ink); }
+.done__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
 .done__demo { padding: .8rem 1rem; border-radius: var(--radius-sm); background: #fff6e2; color: #7a5a17 !important; font-size: .9rem; }
 
 /* Vista previa del mensaje */
@@ -813,9 +816,6 @@ body.reservas-online [data-only="whatsapp"] { display: none !important; }
   justify-content: space-between;
   gap: .8rem;
 }
-.footer__admin { display: inline-flex; align-items: center; gap: .4rem; opacity: .75; }
-.footer__admin:hover { opacity: 1; }
-.footer__admin svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Franja del modo demo ---------- */
 .demo-bar {

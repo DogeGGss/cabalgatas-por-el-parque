@@ -143,6 +143,10 @@ body.admin.has-demo-bar { padding-bottom: 5rem; }
 .badge--aceptada { background: #e7efdc; color: #2f4a1f; }
 .badge--rechazada { background: #efe7dc; color: var(--muted); }
 .badge--ex { background: #e5eef1; color: #2d5563; font-family: var(--font-body); vertical-align: middle; }
+.badge--nueva { background: var(--saddle); color: var(--paper); }
+.req__badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
+.req.is-highlight { box-shadow: 0 0 0 3px var(--sun), var(--shadow); animation: reqPulse 1.4s ease-in-out 3; }
+@keyframes reqPulse { 50% { box-shadow: 0 0 0 7px rgba(233, 162, 74, .45), var(--shadow); } }
 
 /* ---------- Calendario de ocupación ---------- */
 .occ { background: #fff; border: 1px solid #efe3cf; border-radius: var(--radius); padding: 1.2rem; box-shadow: var(--shadow-sm); }
