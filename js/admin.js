@@ -404,21 +404,86 @@
     if (state.occSelected && state.occDias[state.occSelected]) renderOccDay(state.occSelected);
   }
 
+  // Cantidades con singular y plural: cuantos(2, "vegetariano", "vegetarianos")
+  const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const NIVEL_TXT = {
+    "Nunca monté": ["nunca montó", "nunca montaron"],
+    "Monté alguna vez": ["montó alguna vez", "montaron alguna vez"],
+    "Tengo experiencia": ["con experiencia", "con experiencia"]
+  };
+
+  // Detalle de un día: turnos, un resumen para la cocina y los guías, y quiénes cabalgan
   function renderOccDay(f) {
     const info = state.occDias[f];
     const box = $("#occDay");
-    const delDia = state.reservas.filter((r) => r.fecha === f && r.estado !== "rechazada")
-      .sort((a, b) => (a.estado === b.estado ? 0 : a.estado === "aceptada" ? -1 : 1));
-    const fila = (nombre, cap, ocup) => `<li><strong>${nombre}</strong> ${cap === 0 ? "cerrado" : `${ocup} de ${cap} caballos ocupados · ${ocup >= cap ? "completo" : `${cap - ocup} libres`}`}</li>`;
+    const delDia = state.reservas.filter((r) => r.fecha === f && r.estado !== "rechazada");
+    const aceptadas = delDia.filter((r) => r.estado === "aceptada");
+    const pendientes = delDia.filter((r) => r.estado === "pendiente");
+    const fila = (nombre, cap, ocup) => `<li><strong>${nombre}</strong> ${cap === 0 ? "cerrado" : `${ocup} de ${cap} caballos ocupados · ${ocup >= cap ? "completo" : cuantos(cap - ocup, "libre", "libres")}`}</li>`;
+
+    // Una fila por jinete o amazona de las reservas aceptadas, agrupadas por reserva
+    const jinetes = aceptadas.flatMap((r) => (r.personas.length
+      ? r.personas.map((p, i) => ({ p, r, contacto: i === 0, grupo: i === 0 }))
+      : [{ p: { nombre: r.nombre, dni: "", menu: "", nivel: "" }, r, contacto: true, grupo: true, sinDatos: true }]));
+    const conDatos = jinetes.filter((j) => !j.sinDatos).map((j) => j.p);
+    const ninos = conDatos.filter((p) => p.nino).length;
+    const veg = conDatos.filter((p) => p.vegetariano).length;
+    const cel = conDatos.filter((p) => p.celiaco).length;
+    const niveles = Core.NIVELES
+      .map((n) => [n, conDatos.filter((p) => p.nivel === n).length])
+      .filter(([, c]) => c > 0)
+      .map(([n, c]) => `${c} ${NIVEL_TXT[n] ? NIVEL_TXT[n][c === 1 ? 0 : 1] : n.toLowerCase()}`);
+    const resumen = jinetes.length ? `
+      <dl class="occ-day__resumen">
+        <div><dt>Cabalgan</dt><dd>${cuantos(jinetes.length, "persona", "personas")}${ninos ? ` (${cuantos(ninos, "niño", "niños")})` : ""}</dd></div>
+        <div><dt>Almuerzo</dt><dd>${esc(Core.describirMenus(conDatos)) || "—"}</dd></div>
+        <div><dt>Alimentación</dt><dd>${[veg ? cuantos(veg, "vegetariano", "vegetarianos") : "", cel ? cuantos(cel, "celíaco", "celíacos") : ""].filter(Boolean).join(" · ") || "Sin pedidos especiales"}</dd></div>
+        <div><dt>Experiencia</dt><dd>${esc(niveles.join(" · ")) || "—"}</dd></div>
+      </dl>` : "";
+
+    const filas = jinetes.map(({ p, r, contacto, grupo, sinDatos }) => {
+      const dieta = Core.describirDieta(p);
+      const fue = sinDatos ? null : antecedentesDe(p, r).fue;
+      const nombre = p.dni
+        ? `<button type="button" class="link-btn" data-ver-dni="${esc(p.dni)}" title="Ver en el registro de personas">${esc(p.nombre)}</button>`
+        : esc(p.nombre);
+      return `<tr${grupo ? ` class="is-grupo"` : ""}>
+        <td data-label="Jinete">${nombre}${contacto ? ` <small class="tag">Contacto</small>` : ""}${p.nino ? ` <small class="tag tag--nino">Niño</small>` : ""}</td>
+        <td data-label="Plan">${esc(r.plan)}</td>
+        <td data-label="Menú">${esc(p.menu) || "—"}${dieta ? `<small class="people-table__nota">${esc(dieta)}</small>` : ""}</td>
+        <td data-label="Experiencia"${p.nivel === Core.NIVELES[0] ? ` class="nivel--nuevo"` : ""}>${esc(p.nivel) || "—"}</td>
+        <td data-label="Visitas">${fue === null ? "—" : fue === 0 ? `<span class="visits visits--new">Primera vez</span>` : `<span class="visits visits--back">Vino ${vecesTxt(fue)}</span>`}</td>
+      </tr>`;
+    }).join("");
+
+    const tabla = jinetes.length ? `
+      <h3 class="occ-day__sub">Jinetes y amazonas <span>${jinetes.length}</span></h3>
+      <table class="people-table occ-day__table">
+        <thead><tr><th>Jinete</th><th>Plan</th><th>Menú</th><th>Experiencia</th><th>Visitas</th></tr></thead>
+        <tbody>${filas}</tbody>
+      </table>` : "";
+
+    const pend = pendientes.length ? `
+      <h3 class="occ-day__sub">Solicitudes pendientes <small>todavía no ocupan caballos</small></h3>
+      <ul class="occ-day__list">${pendientes.map((r) => `
+        <li><span class="badge badge--pendiente">${ESTADO_TXT.pendiente}</span>
+        <span>${esc(r.plan)} · ${esc(Core.describirPersonas(Number(r.adultos), Number(r.ninos)))} · ${esc(r.nombre)}</span></li>`).join("")}</ul>` : "";
+
     box.innerHTML = `
       <h2>${esc(Core.formatearFecha(f))}${info.excepcion ? ` <span class="badge badge--ex">Excepción</span>` : ""}</h2>
       <ul class="occ-day__turnos">${fila("Mañana:", info.cap.m, info.occ.m)}${fila("Tarde:", info.cap.t, info.occ.t)}</ul>
-      ${delDia.length ? `<ul class="occ-day__list">${delDia.map((r) => `
-        <li><span class="badge badge--${esc(r.estado)}">${ESTADO_TXT[r.estado]}</span>
-        <span>${esc(r.plan)} · ${esc(Core.describirPersonas(Number(r.adultos), Number(r.ninos)))} · ${esc(r.nombre)}</span></li>`).join("")}</ul>`
-        : `<p class="empty">No hay reservas para este día.</p>`}`;
+      ${resumen}${tabla}
+      ${delDia.length ? "" : `<p class="empty">No hay reservas para este día.</p>`}
+      ${!aceptadas.length && pendientes.length ? `<p class="empty">Todavía no hay reservas aceptadas para este día.</p>` : ""}
+      ${pend}`;
     box.hidden = false;
   }
+
+  // Desde el detalle del día, el nombre lleva al registro de esa persona
+  $("#occDay").addEventListener("click", (ev) => {
+    const verDni = ev.target.closest("[data-ver-dni]");
+    if (verDni) verEnRegistro(verDni.dataset.verDni);
+  });
 
   $$("[data-occ-nav]").forEach((b) => b.addEventListener("click", () => {
     state.occMonth.setMonth(state.occMonth.getMonth() + Number(b.dataset.occNav));

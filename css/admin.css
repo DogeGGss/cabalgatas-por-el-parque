@@ -207,6 +207,17 @@ button.occ__day:hover { border-color: var(--saddle); }
 .occ-day__list { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .occ-day__list li { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; padding: .6rem .8rem; border-radius: var(--radius-sm); background: var(--paper); }
 .occ-day .empty { padding: 1rem; }
+.occ-day__resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .6rem; margin: 0 0 1.4rem; }
+.occ-day__resumen div { padding: .65rem .85rem; border-radius: var(--radius-sm); background: var(--paper); }
+.occ-day__resumen dt { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.occ-day__resumen dd { margin: .2rem 0 0; font-weight: 600; font-size: .92rem; line-height: 1.35; }
+.occ-day__sub { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; margin: 0 0 .5rem; font-size: 1.05rem; }
+.occ-day__sub span { font: 700 .78rem/1 var(--font-body); padding: .2rem .5rem; border-radius: 999px; background: #e7efdc; color: #2f4a1f; }
+.occ-day__sub small { font-family: var(--font-body); font-weight: 400; font-size: .85rem; color: var(--muted); }
+.occ-day__table + .occ-day__sub, .occ-day .empty + .occ-day__sub { margin-top: 1.5rem; }
+.occ-day__table tr.is-grupo:not(:first-child) { border-top: 2px solid #e8dcc8; }
+.people-table__nota { display: block; color: var(--muted); font-size: .78rem; margin-top: .1rem; }
+.nivel--nuevo { color: #8a5a00; font-weight: 600; }
 
 /* ---------- Configuración ---------- */
 .cfg-table { width: 100%; border-collapse: collapse; }
